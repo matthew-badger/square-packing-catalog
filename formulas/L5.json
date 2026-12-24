@@ -1,0 +1,12 @@
+{
+"n": 5,
+"status": "PROVED",
+"evidence": "Lan, Dósa, Han, Zhou and Benkő (2013); also verified with z3",
+"credit": {"by":["Yan Lan","György Dósa","Xin Han","Chenyang Zhou","Attila Benkő"],"reference":"Y. Lan, G. Dósa, X. Han, C. Zhou, A. Benkő, 2D knapsack: Packing squares, Theoretical Computer Science 508 (2013), 35–40"},
+"placement_source": "computed from the orders (see formulas/README.md); checked by z3",
+"witness_rule": "A witness is an integer side vector with distinct sides and greatest common divisor 1 at which the strategy is the only one of least cost and its cost exceeds L_4; exceptions are noted per strategy. Witnesses here are chosen with the least s_0, then the least sum, by a solver within a time limit (not certified minimal). Every witness was rechecked with exact integer arithmetic.",
+"notes": "The formula appears in the proof of Theorem 1 of the reference: five squares fit in a unit square exactly when the two largest sides sum to at most 1 and the three smallest sides sum to at most 1.",
+"strategies": [
+{"id":"5.1","name":"five","family":"3-1-1-1","terms":[[0,1],[2,3,4]],"orders":{"H":[[0,1],[2,3],[2,4],[4,3]],"V":[[0,2],[0,3],[0,4],[1,2],[1,3],[1,4]]},"placement":{"s0":["0","0"],"s1":["L-s1","0"],"s2":["0","s0"],"s3":["L-s3","s0"],"s4":["s2","s0"]},"witness":[9,8,7,6,5]}
+]
+}

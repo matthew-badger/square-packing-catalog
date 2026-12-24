@@ -1,0 +1,12 @@
+{
+"n": 6,
+"status": "PROVED",
+"evidence": "Paper I; also verified with z3",
+"credit": {"by":["Matthew Badger"],"reference":"Paper I: Axis-parallel square packing with an exact formula for optimal packing of seven squares, arXiv:2610.22622"},
+"placement_source": "computed from the orders (see formulas/README.md); checked by z3",
+"witness_rule": "A witness is an integer side vector with distinct sides and greatest common divisor 1 at which the strategy is the only one of least cost and its cost exceeds L_5; exceptions are noted per strategy. Witnesses here are chosen with the least s_0, then the least sum, by a solver within a time limit (not certified minimal). Every witness was rechecked with exact integer arithmetic.",
+"notes": "",
+"strategies": [
+{"id":"6.1","name":"six","family":"3-1-1-1","terms":[[0,1],[1,4,5],[2,3,4]],"orders":{"H":[[0,1],[0,4],[0,5],[2,1],[2,3],[2,4],[2,5],[3,4],[3,5]],"V":[[0,2],[0,3],[1,3],[1,4],[1,5],[5,4]]},"placement":{"s0":["0","0"],"s1":["L-s1","0"],"s2":["0","s0"],"s3":["s2","s0"],"s4":["L-s4","L-s4"],"s5":["L-s5","s1"]},"witness":[14,13,10,9,8,7]}
+]
+}

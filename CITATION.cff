@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use these formulas, strategies or circuits, please cite this repository and the papers listed under references."
+type: dataset
+title: "square-packing-catalog: exact formulas for optimal axis-parallel (translative) square packing"
+abstract: >-
+  Exact formulas for the side length of the smallest square that contains n given
+  squares, translated but not rotated, for n up to 11; the packing strategies that
+  realize the formulas; and small circuits that compute them. Code is licensed under
+  the MIT License; data and text are licensed under CC BY 4.0.
+version: 0.1.0
+authors:
+  - family-names: Badger
+    given-names: Matthew
+    affiliation: University of Connecticut
+    orcid: "https://orcid.org/0000-0003-2407-7726"
+repository-code: "https://github.com/matthew-badger/square-packing-catalog"
+license: CC-BY-4.0
+keywords:
+  - square packing
+  - packing problems
+  - exact formulas
+  - piecewise linear functions
+  - arithmetic circuits
+references:
+  - type: article
+    title: "Axis-parallel square packing with an exact formula for optimal packing of seven squares"
+    authors:
+      - family-names: Badger
+        given-names: Matthew
+    year: 2026
+    url: "https://arxiv.org/abs/2610.22622"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.22622"
+  - type: article
+    title: "An exact formula for optimal axis-parallel packing of eight squares"
+    authors:
+      - family-names: Badger
+        given-names: Matthew
+    year: 2026
+    url: "https://arxiv.org/abs/2610.28504"
+    identifiers:
+      - type: other
+        value: "arXiv:2610.28504"

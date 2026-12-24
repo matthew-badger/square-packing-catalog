@@ -1,0 +1,14 @@
+{
+"n": 7,
+"status": "PROVED",
+"evidence": "Paper I; also verified with z3",
+"credit": {"by":["Matthew Badger"],"reference":"Paper I: Axis-parallel square packing with an exact formula for optimal packing of seven squares, arXiv:2610.22622"},
+"placement_source": "Paper I",
+"witness_rule": "A witness is an integer side vector with distinct sides and greatest common divisor 1 at which the strategy is the only one of least cost and its cost exceeds L_6; exceptions are noted per strategy. Witnesses here are the published witnesses of Paper I. Every witness was rechecked with exact integer arithmetic.",
+"notes": "The names, placements and witnesses are those of Paper I.",
+"strategies": [
+{"id":"7.1","name":"top","family":"4-1-1-2","terms":[[1,2,5],[3,4,5,6]],"orders":{"H":[[0,1],[0,2],[0,5],[3,1],[3,2],[3,4],[3,5],[3,6],[4,2],[4,5],[4,6],[6,5]],"V":[[0,3],[0,4],[0,5],[0,6],[1,2],[1,3],[1,4],[1,5],[1,6],[2,5],[2,6]]},"placement":{"s0":["0","0"],"s1":["L-s1","0"],"s2":["L-s2","s1"],"s3":["0","L-s3"],"s4":["s3","L-s4"],"s5":["L-s5","L-s5"],"s6":["s3+s4","L-s6"]},"witness":[22,15,14,11,10,9,8]},
+{"id":"7.2","name":"center","family":"3-2-1-1","terms":[[0,5,6],[1,3,6]],"orders":{"H":[[0,1],[0,4],[0,5],[0,6],[2,1],[2,3],[2,4],[2,5],[2,6],[3,4],[3,5],[6,5]],"V":[[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[1,5],[1,6],[5,4],[6,3],[6,4]]},"placement":{"s0":["0","0"],"s1":["L-s1","0"],"s2":["0","L-s2"],"s3":["s2","L-s3"],"s4":["L-s4","L-s4"],"s5":["L-s5","s1"],"s6":["L-s5-s6","s1"]},"witness":[19,16,13,12,10,9,8]},
+{"id":"7.3","name":"right","family":"4-1-1-1","terms":[[1,4,5,6]],"orders":{"H":[[0,1],[0,4],[0,5],[0,6],[2,1],[2,3],[2,4],[2,5],[2,6],[3,4],[3,5],[3,6]],"V":[[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[1,5],[1,6],[5,4],[5,6],[6,4]]},"placement":{"s0":["0","0"],"s1":["L-s1","0"],"s2":["0","L-s2"],"s3":["s2","L-s3"],"s4":["L-s4","L-s4"],"s5":["L-s5","s1"],"s6":["L-s6","s1+s5"]},"witness":[26,25,21,20,10,9,8]}
+]
+}
