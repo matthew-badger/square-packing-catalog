@@ -8,6 +8,15 @@ abstract: >-
   realize the formulas; and small circuits that compute them. Code is licensed under
   the MIT License; data and text are licensed under CC BY 4.0.
 version: 0.1.0
+date-released: "2026-12-24"
+doi: 10.5281/zenodo.25615944
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25615944
+    description: "Version 0.1.0"
+  - type: doi
+    value: 10.5281/zenodo.25615943
+    description: "All versions (leads to the latest one)"
 authors:
   - family-names: Badger
     given-names: Matthew

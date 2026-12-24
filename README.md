@@ -59,7 +59,11 @@ forthcoming). See `circuits/README.md`.
 
 ## How to cite
 
-See `CITATION.cff`. Please also cite the papers:
+Matthew Badger, *square-packing-catalog: exact formulas for optimal axis-parallel (translative) square packing*,
+version 0.1.0, Zenodo, 2026, [doi:10.5281/zenodo.25615944](https://doi.org/10.5281/zenodo.25615944).
+
+That DOI is for version 0.1.0. The DOI [10.5281/zenodo.25615943](https://doi.org/10.5281/zenodo.25615943) stands for
+all versions and leads to the latest one. The same information is in `CITATION.cff`. Please also cite the papers:
 
 - Paper I: Matthew Badger, *Axis-parallel square packing with an exact formula for optimal packing of
   seven squares*, arXiv:2610.22622.
