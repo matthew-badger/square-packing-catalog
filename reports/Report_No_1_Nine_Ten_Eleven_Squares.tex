@@ -1,0 +1,2361 @@
+\documentclass[12pt]{amsart}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{graphicx}
+\usepackage{amssymb, amsthm, amsmath}
+\usepackage{etoolbox}
+\apptocmd{\sloppy}{\hbadness 10000\relax}{}{}
+\apptocmd{\sloppy}{\vbadness 10000\relax}{}{}
+\usepackage[justification=justified]{caption}
+\usepackage{hyperref}
+\usepackage[letterpaper,margin=1.1in]{geometry}
+
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+
+\definecolor{hc}{RGB}{0,128,128}
+\definecolor{vc}{RGB}{142,69,133}
+
+\renewcommand{\baselinestretch}{1.1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.68}
+\allowdisplaybreaks[1]
+\emergencystretch=1em
+
+\newcommand{\st}[1]{\mathrm{#1}}
+\newcommand{\cat}{\texttt{square-packing-catalog}}
+
+\newcommand{\reporttitle}{Exact formulas for optimal axis-parallel packing of nine, ten, and eleven squares}
+\newcommand{\reportshorttitle}{Packing nine, ten, and eleven squares}
+\newcommand{\reportauthor}{Matthew Badger}
+\newcommand{\reportnumber}{1}
+\newcommand{\reportdate}{December 30, 2026}
+\hypersetup{pdftitle={\reporttitle}, pdfauthor={\reportauthor}, pdfsubject={Technical Report No. \reportnumber}}
+
+% The title block of a technical report, set by hand instead of \maketitle.
+\newcommand{\reportrule}{\par\noindent\rule{\textwidth}{0.6pt}\par}
+\newenvironment{reportabstract}{\par\begin{list}{}{\leftmargin=3em\rightmargin=3em\listparindent=1.5em\parsep=0pt}\item\relax\small\textsc{Abstract.}\ }{\end{list}\par}
+
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\pagestyle{headings}
+\markboth{\MakeUppercase{\reportauthor}}{\MakeUppercase{\reportshorttitle}}
+
+\begin{center}
+\vspace*{-1.4cm}
+{\large\scshape Technical Report}\par
+\smallskip
+{\footnotesize Report No.~\reportnumber\quad$\cdot$\quad \reportdate\quad$\cdot$\quad Accompanies version 0.2.0 of \cat}\par
+\vspace{0.12cm}
+\reportrule
+\vspace{0.12cm}
+{\Large\bfseries\boldmath Exact formulas for optimal axis-parallel\\[3pt] packing of nine, ten, and eleven squares\par}
+\vspace{0.12cm}
+\reportrule
+\vspace{0.18cm}
+{\scshape \reportauthor}\par
+\smallskip
+{\small Department of Mathematics, University of Connecticut, Storrs, CT 06269-1009, USA\\
+\texttt{matthew.badger@uconn.edu}}\par
+\end{center}
+
+\begin{reportabstract}
+The side length of the smallest square that holds $n$ axis-parallel squares
+of prescribed side lengths is the minimum of the costs of finitely many
+packing strategies. Earlier papers gave complete lists of $3$ strategies for
+seven squares and $23$ for eight, and proved that no shorter lists exist.
+This report describes the corresponding results for nine, ten, and eleven
+squares, where the least numbers of strategies are $150$, $1116$, and $8218$.
+The formulas were found and proved by computer. We show some of the strategies
+and explain how the lists were found, proved complete, and proved to be as short
+as possible. We also explain why the sizes of circuits that compute these formulas
+are tied to the question whether $\mathrm{NP}\subseteq\mathrm{P/poly}$. The complete
+lists are in the online catalog that this report accompanies.
+\end{reportabstract}
+
+\begin{list}{}{\leftmargin=3em\rightmargin=3em}\item\relax\footnotesize
+\textit{2020 Mathematics Subject Classification.} Primary 52C15; Secondary 05B40, 68Q06, 90C27.\\
+\textit{Key words and phrases.} square packing, packing squares in a square, axis-parallel squares,
+packing strategies, piecewise linear functions, circuit complexity, computer-assisted proof.\\[3pt]
+\textit{How to cite.} Matthew Badger, \emph{\reporttitle}, Technical Report No.~\reportnumber,
+\cat{} version 0.2.0, Zenodo, 2026,
+\href{https://doi.org/10.5281/zenodo.25615943}{doi:10.5281/zenodo.25615943}.\\[3pt]
+\textit{License.} \copyright\ 2026 Matthew Badger. Licensed under the Creative Commons Attribution 4.0
+International License, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{list}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}\label{sec:introduction}
+Let $s=(s_0,s_1,\ldots,s_{n-1})$ be side lengths with
+$s_0\ge s_1\ge\cdots\ge s_{n-1}\ge0$. Write $L_n^*(s)$ for the side length of
+the smallest square that contains axis-parallel squares $Q_0,\ldots,Q_{n-1}$
+of these side lengths with pairwise disjoint interiors. The squares may be
+translated but not rotated. The papers~\cite{BadgerSeven,BadgerEight} give
+exact formulas for $L_n^*$ when $n\le8$. For example,
+\begin{equation}\label{eq:six}
+L_6^*(s)=\max(s_0+s_1,\ s_2+s_3+s_4,\ s_1+s_4+s_5).
+\end{equation}
+For $n\ge7$ one maximum no longer suffices. For seven squares~\cite[Theorem~A]{BadgerSeven},
+\begin{equation}\label{eq:seven}
+\begin{aligned}
+L_7^*(s)=\max\bigl(L_6^*(s),\min\{&\max(s_1+s_2+s_5,\ s_3+s_4+s_5+s_6),\\
+&\max(s_0+s_5+s_6,\ s_1+s_3+s_6),\ s_1+s_4+s_5+s_6\}\bigr).
+\end{aligned}
+\end{equation}
+Each of the three terms of the minimum, together with $L_6^*$, gives the cost of a packing
+strategy. In general the formula is a minimum of costs, one for each strategy in a list, and
+each cost is a maximum of sums of side lengths. Three strategies are needed for seven squares
+and $23$ for eight.
+
+This report describes the next three cases. The formulas themselves are too long
+to print. They are listed in full, with a placement of the squares for every
+strategy, in \cat~\cite{Catalog}, which writes $L_n$ for $L_n^*$. Version 0.2.0
+of the catalog contains the results stated here.
+
+\subsection{Results}
+In a packing, a \emph{horizontal chain} is a set of squares whose projections to the
+horizontal axis have pairwise disjoint interiors, and a \emph{vertical chain} is defined in
+the same way with the vertical axis. The squares of a chain need not share any coordinates;
+they only have to be pairwise separated along the same axis. The side sum of a chain, the sum
+of the side lengths of its squares, is at most the side of the container. A \emph{strategy}
+$\sigma$ for $n$ squares prescribes, for every pair of squares, at least one axis along which
+the two are separated, and their order along that axis. A \emph{chain} of $\sigma$ is a set of
+squares that $\sigma$ totally orders along one axis, so that the squares form a horizontal or a
+vertical chain in every packing that follows $\sigma$. The \emph{cost} $\ell_\sigma(s)$ is the
+largest side sum of a chain of $\sigma$, and the squares can be packed following $\sigma$ in a
+square of side $L$ exactly when $L\ge\ell_\sigma(s)$~\cite[Lemma~2.4]{BadgerSeven}.
+Section~\ref{sec:strategies} recalls the definitions in terms of partial orders. A list of
+strategies is \emph{complete} if the minimum of its costs is $L_n^*(s)$ for every $s$.
+
+\begin{theorem}[Formulas]\label{thm:formulas}
+The lists of $150$, $1116$, and $8218$ strategies in~\cite{Catalog} are
+complete for $n=9$, $10$, and $11$, respectively. Thus, for these $n$ and for every
+$s_0\ge\cdots\ge s_{n-1}\ge0$,
+\begin{equation}\label{eq:form}
+L_n^*(s)=\max\Bigl(L_6^*(s),\ \min_{X}\max_{I\in X}\sum_{i\in I}s_i\Bigr),
+\end{equation}
+where $X$ runs over the collections of index sets listed in the catalog, one
+collection for each strategy, and $L_6^*(s)$ uses the six largest squares.
+\end{theorem}
+
+For seven squares, the collections $\{\{1,2,5\},\{3,4,5,6\}\}$, $\{\{0,5,6\},\{1,3,6\}\}$,
+and $\{\{1,4,5,6\}\}$ turn~\eqref{eq:form} into~\eqref{eq:seven}.
+
+\begin{theorem}[Least numbers of strategies]\label{thm:least}
+Every complete list of strategies has at least $150$ members for nine squares,
+at least $1116$ for ten, and at least $8218$ for eleven.
+\end{theorem}
+
+Theorem~\ref{thm:least} concerns all strategies, including those that are not
+in the catalog. Table~\ref{tab:counts} puts the three numbers next to those for fewer squares.
+
+\begin{remark}\label{rem:convex}
+The cost of a strategy is a maximum of linear functions and hence convex, so a complete list
+of $m$ strategies writes $L_n^*$ as a minimum of $m$ convex functions. One can ask more
+generally for the least $m$ such that $L_n^*=\min(h_1,\ldots,h_m)$ for some convex functions
+$h_k$, which need not be costs of strategies. For seven and eight squares this least number is
+again $3$ and $23$: the lower bounds of~\cite[Theorem~6.2]{BadgerSeven}
+and~\cite[Theorem~1.1]{BadgerEight} hold for all convex functions.
+At nine squares the two numbers begin to differ: $L_9^*$ is the minimum of $149$ convex
+functions, and of no fewer, while $150$ strategies are needed. One convex function replaces
+the costs of $\st{nine140}$ and $\st{nine149}$ (Section~\ref{sec:ex9}), and Z3 confirmed that its
+minimum with the other $148$ costs is $L_9^*$. The convexity argument of
+Section~\ref{sec:method} separates $149$ suitably chosen side vectors, so no fewer convex
+functions suffice.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+number of squares $n$ & 6 & 7 & 8 & 9 & 10 & 11\\
+\midrule
+least number of strategies & 1 & 3 & 23 & 150 & 1116 & 8218\\
+ratio to the previous number & & 3.00 & 7.67 & 6.52 & 7.44 & 7.36\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The least numbers of strategies in a complete list. The results for $n\le8$ are
+from~\cite{BadgerSeven,BadgerEight}.}
+\label{tab:counts}
+\end{table}
+
+\subsection{Machine-verified proofs}
+The papers on seven and eight squares contain written proofs. For eight squares we
+established eight geometric lower bounds and showed how they imply that one of the $23$
+strategies is optimal. For nine squares there are $150$ strategies, and the number of
+occurrences of side sums beyond the three common sums of $L_6^*$ increases from $64$ to $609$.
+A proof along the same lines might well fill a book. Much of the work would consist of
+checking cases that differ very little from one another, and for ten and eleven squares the
+lists are larger still. Nine squares is therefore a natural place to pass to proofs that
+are verified by machine. We describe the geometric arguments and explain how the cases were
+checked by computer.
+
+The proof for eleven squares is a certificate that is checked in integer arithmetic,
+without a solver. Setting $s_{10}=0$ in the formula for eleven squares gives the same
+function as the formula for ten squares, and setting $s_9=s_{10}=0$ gives the formula for
+nine squares. The solver Z3~\cite{Z3} confirms both identities in a few seconds
+(Section~\ref{sec:padding}), so the certificate for eleven squares also proves that the
+lists for nine and ten squares are complete. The direct proofs for nine and ten squares in
+Section~\ref{sec:proofs}, and the statement in Remark~\ref{rem:convex} that $149$ convex
+functions suffice for $L_9^*$, use Z3. For this report, new programs checked the
+completeness of the list for nine squares and the statement about convex functions again with
+Z3, against the data of version 0.2.0.
+
+The catalog contains everything needed to check the formulas independently: the lists, the
+orders and placements of the strategies, the witnesses, and the circuits. It does not contain
+the intermediate bounds, separating side vectors, and certificates of the particular proofs
+described here, or the programs that found and checked the formulas. Section~\ref{sec:proofs} concerns Theorem~\ref{thm:formulas}, and
+Section~\ref{sec:least} concerns Theorem~\ref{thm:least}.
+
+\section{Strategies and the catalog}\label{sec:strategies}
+\subsection{Definitions}\label{sec:definitions}
+We recall the definitions of~\cite{BadgerSeven}. They are closely related to
+the sequence-pairs of Murata, Fujiyoshi, Nakatake, and
+Kajitani~\cite{Murata96}.
+\begin{definition}\label{def:strategy}
+A \emph{strategy} for $n$ squares is a pair
+$\sigma=(\prec_{\mathrm h},\prec_{\mathrm v})$ of strict partial orders on
+$\{0,\ldots,n-1\}$ such that every two indices are comparable in at least one
+of the orders. A \emph{chain} of $\sigma$ is a nonempty set of indices that is totally
+ordered by $\prec_{\mathrm h}$ or by $\prec_{\mathrm v}$. The \emph{cost} of
+$\sigma$ at $s$ is the largest \emph{side sum} $\sum_{i\in I}s_i$ of a chain $I$.
+\end{definition}
+Read $i\prec_{\mathrm h}j$ as ``$Q_i$ lies to the left of $Q_j$'' and
+$i\prec_{\mathrm v}j$ as ``$Q_i$ lies below $Q_j$.'' The squares can be packed
+with these relations in a square of side $L$ exactly when $L\ge\ell_\sigma(s)$,
+and every packing arises from a strategy. Hence $L_n^*(s)$ is the minimum of
+$\ell_\sigma(s)$ over all strategies~\cite[Proposition~2.5]{BadgerSeven}. The
+number of strategies is finite but very large. The question is how few of them
+are enough.
+
+Because the sides are sorted, many chains never matter. If a chain $I$ can be
+matched with part of a chain $J$ so that each index of $I$ is at least its partner
+in $J$, then the side sum of $I$ is at most that of $J$ for every $s$. The three
+sums in~\eqref{eq:six} are at most $L_n^*$ for every $n\ge6$, so they may be
+added to every cost. The catalog lists only the sums that remain. For example, the first
+strategy for nine squares, $\st{nine1}$, is listed as
+\[
+s_0+s_1+s_8,\qquad s_0+s_3+s_6,\qquad s_1+s_2+s_7,
+\]
+and its cost is the maximum of these three sums and $L_6^*(s)$. At its witness
+$p=(45,43,40,36,34,33,29,27,23)$, drawn in Section~\ref{sec:examples}, the three sums are
+$111$, $110$, and $110$, and $L_6^*(p)=110$. So the cost is $111$, and the bar under the
+squares $Q_0$, $Q_1$, and $Q_8$ in the drawing shows where it comes from.
+
+The orders of $\st{nine1}$ can be read off its drawing. Writing a chain as a string of
+indices in its order, the maximal horizontal chains, from left to right, are
+\[
+05,\ 018,\ 074,\ 078,\ 618,\ 324,\ 325,\ 328,\ 624,\ 625,\ 628,\ 674,\ 678,
+\]
+and the maximal vertical chains, from bottom to top, are
+\[
+02,\ 05,\ 063,\ 172,\ 173,\ 175,\ 145,\ 845.
+\]
+The chains $018$, $063$, and $172$ give the three listed sums, and $324$ and $145$ give two
+of the sums of $L_6^*$. Every other maximal chain can be matched index by index with one of
+these five or with $01$, each index being at least its partner. For instance, $628$ is matched
+with $018$ and $845$ with $145$. So no other chain can determine the cost.
+
+\subsection{Names and families}
+The strategies are called $\st{nine1}$ to $\st{nine150}$ for nine squares,
+$\st{ten1}$ to $\st{ten1116}$ for ten squares, and $\st{eleven1}$ to $\st{eleven8218}$
+for eleven squares. They are sorted by a
+\emph{family code} $l$-$h$-$v$-$j$:
+\begin{itemize}
+\item $l$ is the largest number of squares in a chain;
+\item $h$ is the largest number of squares other than $Q_0$ in a horizontal chain
+that contains $Q_0$, and $v$ is the same number for vertical chains;
+\item $j$ numbers the strategies that share $l$, $h$, and $v$.
+\end{itemize}
+For example, $\st{nine1}$ has the family code $3$-$2$-$2$-$1$: it has no chain of four
+squares, $Q_0$ lies in the horizontal chain $018$ and in the vertical chain $063$, and it
+is the first of the eight strategies in the family $3$-$2$-$2$. The largest family is
+$4$-$2$-$2$ for each of the three lists, with $54$, $418$, and $2134$ strategies.
+Reflections and the exchange of the axes do not change the cost of a strategy.
+Among these variants the catalog uses one in which $Q_1$ lies to the right of $Q_0$ and
+$Q_0$ is as far down as possible. The names are now permanent, because the lists are complete, they
+have the least possible length, their strategies have this orientation, and they
+are sorted by family. The names for ten and eleven squares differ from those in
+version 0.1.0 of the catalog, because the lists there were not yet the shortest ones. For
+eleven squares, version 0.1.0 listed $8224$ strategies. For ten squares, it numbered the $1117$
+strategies found first and kept two of them, which one new strategy replaces, as retired
+entries. The present names number the shortest lists in family order.
+
+\subsection{Witnesses}
+Each strategy comes with a \emph{witness}, an integer side vector at which it
+is the only strategy in the list whose cost is $L_n^*$. Therefore, no strategy
+can be deleted from a list. For example, at the witness $p$ of $\st{nine1}$ the least of
+the other $149$ costs is $112$, while $\st{nine1}$ costs $111$. The witnesses have distinct
+sides with greatest common divisor $1$. Among such vectors, a solver searched, within a time
+limit, for one with the least $s_0$ and then the least sum of the sides; the witnesses are
+therefore small, but they are not certified to be the smallest. This does not show that the
+list is as short as possible, since several strategies might be replaced by fewer new ones.
+Section~\ref{sec:least} returns to this point.
+
+At most witnesses the smallest square matters: $L_n^*(s)$ exceeds the optimum
+$L_{n-1}^*(s)$ for the $n-1$ largest squares. There are four strategies for ten squares and $43$ for eleven for which this is
+impossible. Whenever such a strategy is the only one of least cost,
+$L_n^*(s)=L_{n-1}^*(s)$, and the smallest square fits for free. At the witness of
+$\st{ten18}$ in Section~\ref{sec:examples}, for instance, removing $Q_9$ leaves an optimal packing
+of the other nine squares, of side $85$, and $Q_9$ fits back into a gap without moving
+any of them.
+
+\subsection{Some statistics}
+Table~\ref{tab:stats} summarizes the lists. A few features deserve comment.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+$n$ & 7 & 8 & 9 & 10 & 11\\
+\midrule
+strategies & 3 & 23 & 150 & 1\,116 & 8\,218\\
+families $l$-$h$-$v$ & 2 & 7 & 13 & 26 & 43\\
+listed sums, all strategies & 5 & 64 & 609 & 5\,753 & 50\,200\\
+listed sums per strategy, average & 1.67 & 2.78 & 4.06 & 5.16 & 6.11\\
+listed sums per strategy, largest & 2 & 4 & 6 & 8 & 10\\
+distinct sums & 8 & 34 & 91 & 267 & 611\\
+strategies not extending the list for $n-1$ & 1 & 13 & 69 & 526 & 3\,792\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Statistics of the lists. The three sums in $L_6^*$ are included
+among the distinct sums but not among the listed sums. The last row counts
+the strategies whose cost, after the smallest square is removed, is not the cost of a
+strategy in the list for $n-1$ squares.}
+\label{tab:stats}
+\end{table}
+
+\emph{Few sums occur.} There are $2047$ nonempty subsets of eleven squares, but
+only $611$ distinct sums appear in the formula for $L_{11}^*$.
+
+\emph{Long chains.} For $n\ge10$ every strategy has a chain of four squares.
+Indeed, label each square by the lengths of the longest horizontal and vertical
+chains that end at it. Distinct squares get distinct labels, and without a
+chain of four there would be only $3\times3=9$ labels. For nine squares, eight strategies have no chain of
+four, and $\st{nine1}$ is one of them. At the other extreme, \cite[Theorem~B]{BadgerSeven} shows that $L_n^*(s)$
+is always a sum of at most $n-3$ sides and that the sum
+$s_1+s_4+s_5+\cdots+s_{n-1}$ is needed. In each of the three new lists exactly one strategy has a sum
+with $n-3$ sides, and this is its only listed sum. It is the last strategy in the list:
+$\st{nine150}$, $\st{ten1116}$, and $\st{eleven8218}$.
+
+\emph{Deleting the smallest square.} Removing $Q_{n-1}$ from a strategy for $n$ squares leaves
+a strategy for $n-1$ squares. One might expect its cost to be the cost of a strategy in the
+previous list. We compare cost functions, not lists of sums, since two different lists can
+define the same function. This already fails for one of the three strategies for seven squares, and for $13$ of
+the $23$ strategies for eight squares. For nine, ten, and eleven squares, the cost of the
+remaining strategy is not the cost of a strategy in the previous list in $69$, $526$, and $3792$ cases, respectively. Optimal arrangements of $n$
+squares often do not extend optimal arrangements of the $n-1$ largest.
+
+\section{Examples}\label{sec:examples}
+Below are nine strategies each for nine, ten, and eleven squares. They are drawn as
+in~\cite{BadgerSeven,BadgerEight}, with the placements of the catalog at its witnesses; the
+vector below each name is the witness $s$. A teal bar below a packing records the horizontal
+projections of a chain whose side sum is the side of the container. A purple bar on the
+right records such a vertical chain. The listed sums are in Table~\ref{tab:sums}.
+In the catalog's placements, the largest square $Q_0$ almost always sits in the lower left
+corner, and at most three, four, and five squares touch no side of the container for nine,
+ten, and eleven squares, respectively.
+
+\clearpage
+\vspace*{\fill}
+\begin{center}{\scshape Nine squares}\end{center}
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0345cm,y=0.0345cm]
+\useasboundingbox (0,-8.881) rectangle (111,111);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (45,45);
+\node[font=\scriptsize,inner sep=0pt] at (22.5,22.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (45,0) rectangle (88,43);
+\node[font=\scriptsize,inner sep=0pt] at (66.5,21.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (36,71) rectangle (76,111);
+\node[font=\scriptsize,inner sep=0pt] at (56,91) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,75) rectangle (36,111);
+\node[font=\scriptsize,inner sep=0pt] at (18,93) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (77,43) rectangle (111,77);
+\node[font=\scriptsize,inner sep=0pt] at (94,60) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (78,78) rectangle (111,111);
+\node[font=\scriptsize,inner sep=0pt] at (94.5,94.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,45) rectangle (29,74);
+\node[font=\scriptsize,inner sep=0pt] at (14.5,59.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (45,43) rectangle (72,70);
+\node[font=\scriptsize,inner sep=0pt] at (58.5,56.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (88,0) rectangle (111,23);
+\node[font=\scriptsize,inner sep=0pt] at (99.5,11.5) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (111,111);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-8.88) rectangle (45,-2.22);
+\node[font=\tiny,inner sep=0pt] at (22.5,-5.55) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (45,-8.88) rectangle (88,-2.22);
+\node[font=\tiny,inner sep=0pt] at (66.5,-5.55) {$1$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (88,-8.88) rectangle (111,-2.22);
+\node[font=\tiny,inner sep=0pt] at (99.5,-5.55) {$8$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine1}$,\quad $L_{9}^*=111$\\ $(45,43,40,36,34,33,29,27,23)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0511cm,y=0.0511cm]
+\useasboundingbox (0,-0.001) rectangle (81,75);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,18) rectangle (31,49);
+\node[font=\scriptsize,inner sep=0pt] at (15.5,33.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (46,0) rectangle (75,29);
+\node[font=\scriptsize,inner sep=0pt] at (60.5,14.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,49) rectangle (26,75);
+\node[font=\scriptsize,inner sep=0pt] at (13,62) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (26,50) rectangle (51,75);
+\node[font=\scriptsize,inner sep=0pt] at (38.5,62.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (52,52) rectangle (75,75);
+\node[font=\scriptsize,inner sep=0pt] at (63.5,63.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (53,29) rectangle (75,51);
+\node[font=\scriptsize,inner sep=0pt] at (64,40) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (31,29) rectangle (50,48);
+\node[font=\scriptsize,inner sep=0pt] at (40.5,38.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (18,18);
+\node[font=\scriptsize,inner sep=0pt] at (9,9) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (18,0) rectangle (35,17);
+\node[font=\scriptsize,inner sep=0pt] at (26.5,8.5) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (75,75);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (76.5,0) rectangle (81,18);
+\node[font=\tiny,inner sep=0pt] at (78.75,9) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (76.5,18) rectangle (81,49);
+\node[font=\tiny,inner sep=0pt] at (78.75,33.5) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (76.5,49) rectangle (81,75);
+\node[font=\tiny,inner sep=0pt] at (78.75,62) {$2$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine4}$,\quad $L_{9}^*=75$\\ $(31,29,26,25,23,22,19,18,17)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0399cm,y=0.0399cm]
+\useasboundingbox (0,-7.681) rectangle (96,96);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (55,55);
+\node[font=\scriptsize,inner sep=0pt] at (27.5,27.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (56,0) rectangle (96,40);
+\node[font=\scriptsize,inner sep=0pt] at (76,20) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,55) rectangle (37,92);
+\node[font=\scriptsize,inner sep=0pt] at (18.5,73.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (37,60) rectangle (73,96);
+\node[font=\scriptsize,inner sep=0pt] at (55,78) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (74,74) rectangle (96,96);
+\node[font=\scriptsize,inner sep=0pt] at (85,85) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (75,40) rectangle (96,61);
+\node[font=\scriptsize,inner sep=0pt] at (85.5,50.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (55,40) rectangle (74,59);
+\node[font=\scriptsize,inner sep=0pt] at (64.5,49.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (73,61) rectangle (85,73);
+\node[font=\scriptsize,inner sep=0pt] at (79,67) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (85,61) rectangle (96,72);
+\node[font=\scriptsize,inner sep=0pt] at (90.5,66.5) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (96,96);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-7.68) rectangle (37,-1.92);
+\node[font=\tiny,inner sep=0pt] at (18.5,-4.8) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (37,-7.68) rectangle (73,-1.92);
+\node[font=\tiny,inner sep=0pt] at (55,-4.8) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (73,-7.68) rectangle (85,-1.92);
+\node[font=\tiny,inner sep=0pt] at (79,-4.8) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (85,-7.68) rectangle (96,-1.92);
+\node[font=\tiny,inner sep=0pt] at (90.5,-4.8) {$8$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine41}$,\quad $L_{9}^*=96$\\ $(55,40,37,36,22,21,19,12,11)$}\par
+\end{minipage}\par
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0709cm,y=0.0709cm]
+\useasboundingbox (0,-0.001) rectangle (58.32,54);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (31,31);
+\node[font=\scriptsize,inner sep=0pt] at (15.5,15.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (32,0) rectangle (54,22);
+\node[font=\scriptsize,inner sep=0pt] at (43,11) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,31) rectangle (19,50);
+\node[font=\scriptsize,inner sep=0pt] at (9.5,40.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (19,36) rectangle (37,54);
+\node[font=\scriptsize,inner sep=0pt] at (28,45) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (38,38) rectangle (54,54);
+\node[font=\scriptsize,inner sep=0pt] at (46,46) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (39,22) rectangle (54,37);
+\node[font=\scriptsize,inner sep=0pt] at (46.5,29.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (32,28) rectangle (39,35);
+\node[font=\scriptsize,inner sep=0pt] at (35.5,31.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (33,22) rectangle (39,28);
+\node[font=\scriptsize,inner sep=0pt] at (36,25) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (19,31) rectangle (24,36);
+\node[font=\tiny,inner sep=0pt] at (21.5,33.5) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (54,54);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (55.08,0) rectangle (58.32,31);
+\node[font=\tiny,inner sep=0pt] at (56.7,15.5) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (55.08,31) rectangle (58.32,36);
+\node[font=\tiny,inner sep=0pt] at (56.7,33.5) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (55.08,36) rectangle (58.32,54);
+\node[font=\tiny,inner sep=0pt] at (56.7,45) {$3$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine74}$,\quad $L_{9}^*=54$\\ $(31,22,19,18,16,15,7,6,5)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0871cm,y=0.0871cm]
+\useasboundingbox (0,-0.001) rectangle (47.52,44);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (24,24);
+\node[font=\scriptsize,inner sep=0pt] at (12,12) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (25,0) rectangle (44,19);
+\node[font=\scriptsize,inner sep=0pt] at (34.5,9.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,24) rectangle (17,41);
+\node[font=\scriptsize,inner sep=0pt] at (8.5,32.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (30,30) rectangle (44,44);
+\node[font=\scriptsize,inner sep=0pt] at (37,37) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (17,32) rectangle (29,44);
+\node[font=\scriptsize,inner sep=0pt] at (23,38) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,19) rectangle (44,29);
+\node[font=\scriptsize,inner sep=0pt] at (39,24) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (25,19) rectangle (34,28);
+\node[font=\scriptsize,inner sep=0pt] at (29.5,23.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (17,24) rectangle (22,29);
+\node[font=\scriptsize,inner sep=0pt] at (19.5,26.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (22,28) rectangle (26,32);
+\node[font=\tiny,inner sep=0pt] at (24,30) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (44,44);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.88,0) rectangle (47.52,19);
+\node[font=\tiny,inner sep=0pt] at (46.2,9.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.88,19) rectangle (47.52,28);
+\node[font=\tiny,inner sep=0pt] at (46.2,23.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.88,28) rectangle (47.52,32);
+\node[font=\tiny,inner sep=0pt] at (46.2,30) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.88,32) rectangle (47.52,44);
+\node[font=\tiny,inner sep=0pt] at (46.2,38) {$4$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine89}$,\quad $L_{9}^*=44$\\ $(24,19,17,14,12,10,9,5,4)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0934cm,y=0.0934cm]
+\useasboundingbox (0,-6.561) rectangle (50.84,41);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (22,22);
+\node[font=\scriptsize,inner sep=0pt] at (11,11) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (24,0) rectangle (41,17);
+\node[font=\scriptsize,inner sep=0pt] at (32.5,8.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,22) rectangle (16,38);
+\node[font=\scriptsize,inner sep=0pt] at (8,30) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (16,28) rectangle (29,41);
+\node[font=\scriptsize,inner sep=0pt] at (22.5,34.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (22,17) rectangle (33,28);
+\node[font=\scriptsize,inner sep=0pt] at (27.5,22.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (32,32) rectangle (41,41);
+\node[font=\scriptsize,inner sep=0pt] at (36.5,36.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (33,17) rectangle (41,25);
+\node[font=\scriptsize,inner sep=0pt] at (37,21) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,25) rectangle (41,32);
+\node[font=\scriptsize,inner sep=0pt] at (37.5,28.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (16,22) rectangle (22,28);
+\node[font=\scriptsize,inner sep=0pt] at (19,25) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (41,41);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-3.28) rectangle (22,-0.82);
+\node[font=\tiny,inner sep=0pt] at (11,-2.05) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (22,-3.28) rectangle (33,-0.82);
+\node[font=\tiny,inner sep=0pt] at (27.5,-2.05) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (33,-3.28) rectangle (41,-0.82);
+\node[font=\tiny,inner sep=0pt] at (37,-2.05) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.56) rectangle (16,-4.1);
+\node[font=\tiny,inner sep=0pt] at (8,-5.33) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (16,-6.56) rectangle (22,-4.1);
+\node[font=\tiny,inner sep=0pt] at (19,-5.33) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (22,-6.56) rectangle (33,-4.1);
+\node[font=\tiny,inner sep=0pt] at (27.5,-5.33) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (33,-6.56) rectangle (41,-4.1);
+\node[font=\tiny,inner sep=0pt] at (37,-5.33) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (41.82,0) rectangle (44.28,22);
+\node[font=\tiny,inner sep=0pt] at (43.05,11) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (41.82,22) rectangle (44.28,28);
+\node[font=\tiny,inner sep=0pt] at (43.05,25) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (41.82,28) rectangle (44.28,41);
+\node[font=\tiny,inner sep=0pt] at (43.05,34.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (45.1,0) rectangle (47.56,17);
+\node[font=\tiny,inner sep=0pt] at (46.33,8.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (45.1,17) rectangle (47.56,28);
+\node[font=\tiny,inner sep=0pt] at (46.33,22.5) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (45.1,28) rectangle (47.56,41);
+\node[font=\tiny,inner sep=0pt] at (46.33,34.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (48.38,0) rectangle (50.84,17);
+\node[font=\tiny,inner sep=0pt] at (49.61,8.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (48.38,17) rectangle (50.84,25);
+\node[font=\tiny,inner sep=0pt] at (49.61,21) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (48.38,25) rectangle (50.84,32);
+\node[font=\tiny,inner sep=0pt] at (49.61,28.5) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (48.38,32) rectangle (50.84,41);
+\node[font=\tiny,inner sep=0pt] at (49.61,36.5) {$5$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine97}$,\quad $L_{9}^*=41$\\ $(22,17,16,13,11,9,8,7,6)$}\par
+\end{minipage}\par
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0408cm,y=0.0408cm]
+\useasboundingbox (0,-7.521) rectangle (94,94);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (53,53);
+\node[font=\scriptsize,inner sep=0pt] at (26.5,26.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (54,0) rectangle (94,40);
+\node[font=\scriptsize,inner sep=0pt] at (74,20) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,53) rectangle (36,89);
+\node[font=\scriptsize,inner sep=0pt] at (18,71) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (60,40) rectangle (94,74);
+\node[font=\scriptsize,inner sep=0pt] at (77,57) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (36,53) rectangle (59,76);
+\node[font=\scriptsize,inner sep=0pt] at (47.5,64.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (75,75) rectangle (94,94);
+\node[font=\scriptsize,inner sep=0pt] at (84.5,84.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (61,80) rectangle (75,94);
+\node[font=\scriptsize,inner sep=0pt] at (68,87) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (36,81) rectangle (49,94);
+\node[font=\scriptsize,inner sep=0pt] at (42.5,87.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (49,82) rectangle (61,94);
+\node[font=\scriptsize,inner sep=0pt] at (55,88) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (94,94);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-7.52) rectangle (36,-1.88);
+\node[font=\tiny,inner sep=0pt] at (18,-4.7) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (36,-7.52) rectangle (49,-1.88);
+\node[font=\tiny,inner sep=0pt] at (42.5,-4.7) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (49,-7.52) rectangle (61,-1.88);
+\node[font=\tiny,inner sep=0pt] at (55,-4.7) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (61,-7.52) rectangle (75,-1.88);
+\node[font=\tiny,inner sep=0pt] at (68,-4.7) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (75,-7.52) rectangle (94,-1.88);
+\node[font=\tiny,inner sep=0pt] at (84.5,-4.7) {$5$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine140}$,\quad $L_{9}^*=94$\\ $(53,40,36,34,23,19,14,13,12)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0462cm,y=0.0462cm]
+\useasboundingbox (0,-6.641) rectangle (83,83);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (45,45);
+\node[font=\scriptsize,inner sep=0pt] at (22.5,22.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (46,0) rectangle (83,37);
+\node[font=\scriptsize,inner sep=0pt] at (64.5,18.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,45) rectangle (31,76);
+\node[font=\scriptsize,inner sep=0pt] at (15.5,60.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (55,55) rectangle (83,83);
+\node[font=\scriptsize,inner sep=0pt] at (69,69) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (31,60) rectangle (54,83);
+\node[font=\scriptsize,inner sep=0pt] at (42.5,71.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (50,37) rectangle (67,54);
+\node[font=\scriptsize,inner sep=0pt] at (58.5,45.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (67,37) rectangle (83,53);
+\node[font=\scriptsize,inner sep=0pt] at (75,45) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (39,45) rectangle (50,56);
+\node[font=\scriptsize,inner sep=0pt] at (44.5,50.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (31,45) rectangle (39,53);
+\node[font=\tiny,inner sep=0pt] at (35,49) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (83,83);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.64) rectangle (31,-1.66);
+\node[font=\tiny,inner sep=0pt] at (15.5,-4.15) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (31,-6.64) rectangle (39,-1.66);
+\node[font=\tiny,inner sep=0pt] at (35,-4.15) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (39,-6.64) rectangle (50,-1.66);
+\node[font=\tiny,inner sep=0pt] at (44.5,-4.15) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (50,-6.64) rectangle (67,-1.66);
+\node[font=\tiny,inner sep=0pt] at (58.5,-4.15) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (67,-6.64) rectangle (83,-1.66);
+\node[font=\tiny,inner sep=0pt] at (75,-4.15) {$6$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine149}$,\quad $L_{9}^*=83$\\ $(45,37,31,28,23,17,16,11,8)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0325cm,y=0.0325cm]
+\useasboundingbox (0,-0.001) rectangle (127.44,118);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (59,59);
+\node[font=\scriptsize,inner sep=0pt] at (29.5,29.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (60,0) rectangle (118,58);
+\node[font=\scriptsize,inner sep=0pt] at (89,29) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,59) rectangle (52,111);
+\node[font=\scriptsize,inner sep=0pt] at (26,85) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (52,59) rectangle (103,110);
+\node[font=\scriptsize,inner sep=0pt] at (77.5,84.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (104,93) rectangle (118,107);
+\node[font=\scriptsize,inner sep=0pt] at (111,100) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (105,68) rectangle (118,81);
+\node[font=\scriptsize,inner sep=0pt] at (111.5,74.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (106,81) rectangle (118,93);
+\node[font=\tiny,inner sep=0pt] at (112,87) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (107,107) rectangle (118,118);
+\node[font=\tiny,inner sep=0pt] at (112.5,112.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (108,58) rectangle (118,68);
+\node[font=\tiny,inner sep=0pt] at (113,63) {$8$};
+\draw[line width=0.8pt] (0,0) rectangle (118,118);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (120.36,0) rectangle (127.44,58);
+\node[font=\tiny,inner sep=0pt] at (123.9,29) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (120.36,58) rectangle (127.44,68);
+\node[font=\tiny,inner sep=0pt] at (123.9,63) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (120.36,68) rectangle (127.44,81);
+\node[font=\tiny,inner sep=0pt] at (123.9,74.5) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (120.36,81) rectangle (127.44,93);
+\node[font=\tiny,inner sep=0pt] at (123.9,87) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (120.36,93) rectangle (127.44,107);
+\node[font=\tiny,inner sep=0pt] at (123.9,100) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (120.36,107) rectangle (127.44,118);
+\node[font=\tiny,inner sep=0pt] at (123.9,112.5) {$7$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{nine150}$,\quad $L_{9}^*=118$\\ $(59,58,52,51,14,13,12,11,10)$}\par
+\end{minipage}\par
+\vfill
+\clearpage
+\clearpage
+\vspace*{\fill}
+\begin{center}{\scshape Ten squares}\end{center}
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0451cm,y=0.0451cm]
+\useasboundingbox (0,-6.801) rectangle (105.4,85);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (46,46);
+\node[font=\scriptsize,inner sep=0pt] at (23,23) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (49,0) rectangle (85,36);
+\node[font=\scriptsize,inner sep=0pt] at (67,18) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,57) rectangle (28,85);
+\node[font=\scriptsize,inner sep=0pt] at (14,71) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (60,36) rectangle (85,61);
+\node[font=\scriptsize,inner sep=0pt] at (72.5,48.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (61,61) rectangle (85,85);
+\node[font=\scriptsize,inner sep=0pt] at (73,73) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (38,46) rectangle (60,68);
+\node[font=\scriptsize,inner sep=0pt] at (49,57) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (44,68) rectangle (61,85);
+\node[font=\scriptsize,inner sep=0pt] at (52.5,76.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (28,69) rectangle (44,85);
+\node[font=\scriptsize,inner sep=0pt] at (36,77) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (1,46) rectangle (12,57);
+\node[font=\scriptsize,inner sep=0pt] at (6.5,51.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,46) rectangle (1,47);
+\node[font=\tiny,inner sep=1pt,anchor=east] at (0,46.5) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (85,85);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.8) rectangle (28,-1.7);
+\node[font=\tiny,inner sep=0pt] at (14,-4.25) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (28,-6.8) rectangle (44,-1.7);
+\node[font=\tiny,inner sep=0pt] at (36,-4.25) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (44,-6.8) rectangle (61,-1.7);
+\node[font=\tiny,inner sep=0pt] at (52.5,-4.25) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (61,-6.8) rectangle (85,-1.7);
+\node[font=\tiny,inner sep=0pt] at (73,-4.25) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.7,0) rectangle (91.8,46);
+\node[font=\tiny,inner sep=0pt] at (89.25,23) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.7,46) rectangle (91.8,57);
+\node[font=\tiny,inner sep=0pt] at (89.25,51.5) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.7,57) rectangle (91.8,85);
+\node[font=\tiny,inner sep=0pt] at (89.25,71) {$2$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (93.5,0) rectangle (98.6,46);
+\node[font=\tiny,inner sep=0pt] at (96.05,23) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (93.5,46) rectangle (98.6,68);
+\node[font=\tiny,inner sep=0pt] at (96.05,57) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (93.5,68) rectangle (98.6,85);
+\node[font=\tiny,inner sep=0pt] at (96.05,76.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (100.3,0) rectangle (105.4,36);
+\node[font=\tiny,inner sep=0pt] at (102.85,18) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (100.3,36) rectangle (105.4,61);
+\node[font=\tiny,inner sep=0pt] at (102.85,48.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (100.3,61) rectangle (105.4,85);
+\node[font=\tiny,inner sep=0pt] at (102.85,73) {$4$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten18}$,\quad $L_{10}^*=85$\\ \scriptsize\thinmuskip=.8mu $(46,36,28,25,24,22,17,16,11,1)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0456cm,y=0.0456cm]
+\useasboundingbox (0,-0.001) rectangle (97.44,84);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,21) rectangle (34,55);
+\node[font=\scriptsize,inner sep=0pt] at (17,38) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (52,0) rectangle (84,32);
+\node[font=\scriptsize,inner sep=0pt] at (68,16) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,55) rectangle (29,84);
+\node[font=\scriptsize,inner sep=0pt] at (14.5,69.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (29,56) rectangle (57,84);
+\node[font=\scriptsize,inner sep=0pt] at (43,70) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (58,58) rectangle (84,84);
+\node[font=\scriptsize,inner sep=0pt] at (71,71) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (59,32) rectangle (84,57);
+\node[font=\scriptsize,inner sep=0pt] at (71.5,44.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (21,21);
+\node[font=\scriptsize,inner sep=0pt] at (10.5,10.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (21,0) rectangle (41,20);
+\node[font=\scriptsize,inner sep=0pt] at (31,10) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,37) rectangle (53,56);
+\node[font=\scriptsize,inner sep=0pt] at (43.5,46.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,20) rectangle (51,37);
+\node[font=\scriptsize,inner sep=0pt] at (42.5,28.5) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (84,84);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (85.68,0) rectangle (90.72,21);
+\node[font=\tiny,inner sep=0pt] at (88.2,10.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (85.68,21) rectangle (90.72,55);
+\node[font=\tiny,inner sep=0pt] at (88.2,38) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (85.68,55) rectangle (90.72,84);
+\node[font=\tiny,inner sep=0pt] at (88.2,69.5) {$2$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (92.4,0) rectangle (97.44,20);
+\node[font=\tiny,inner sep=0pt] at (94.92,10) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (92.4,20) rectangle (97.44,37);
+\node[font=\tiny,inner sep=0pt] at (94.92,28.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (92.4,37) rectangle (97.44,56);
+\node[font=\tiny,inner sep=0pt] at (94.92,46.5) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (92.4,56) rectangle (97.44,84);
+\node[font=\tiny,inner sep=0pt] at (94.92,70) {$3$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten210}$,\quad $L_{10}^*=84$\\ \scriptsize\thinmuskip=.8mu $(34,32,29,28,26,25,21,20,19,17)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0467cm,y=0.0467cm]
+\useasboundingbox (0,-13.121) rectangle (82,82);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (33,33);
+\node[font=\scriptsize,inner sep=0pt] at (16.5,16.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (51,48) rectangle (82,79);
+\node[font=\scriptsize,inner sep=0pt] at (66.5,63.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (20,52) rectangle (50,82);
+\node[font=\scriptsize,inner sep=0pt] at (35,67) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (57,0) rectangle (82,25);
+\node[font=\scriptsize,inner sep=0pt] at (69.5,12.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (33,0) rectangle (57,24);
+\node[font=\scriptsize,inner sep=0pt] at (45,12) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (37,25) rectangle (60,48);
+\node[font=\scriptsize,inner sep=0pt] at (48.5,36.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (60,25) rectangle (82,47);
+\node[font=\scriptsize,inner sep=0pt] at (71,36) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,62) rectangle (20,82);
+\node[font=\scriptsize,inner sep=0pt] at (10,72) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,33) rectangle (19,52);
+\node[font=\scriptsize,inner sep=0pt] at (9.5,42.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (19,33) rectangle (37,51);
+\node[font=\scriptsize,inner sep=0pt] at (28,42) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (82,82);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.56) rectangle (33,-1.64);
+\node[font=\tiny,inner sep=0pt] at (16.5,-4.1) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (33,-6.56) rectangle (57,-1.64);
+\node[font=\tiny,inner sep=0pt] at (45,-4.1) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (57,-6.56) rectangle (82,-1.64);
+\node[font=\tiny,inner sep=0pt] at (69.5,-4.1) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-13.12) rectangle (19,-8.2);
+\node[font=\tiny,inner sep=0pt] at (9.5,-10.66) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (19,-13.12) rectangle (37,-8.2);
+\node[font=\tiny,inner sep=0pt] at (28,-10.66) {$9$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (37,-13.12) rectangle (60,-8.2);
+\node[font=\tiny,inner sep=0pt] at (48.5,-10.66) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (60,-13.12) rectangle (82,-8.2);
+\node[font=\tiny,inner sep=0pt] at (71,-10.66) {$6$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten272}$,\quad $L_{10}^*=82$\\ \scriptsize\thinmuskip=.8mu $(33,31,30,25,24,23,22,20,19,18)$}\par
+\end{minipage}\par
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0295cm,y=0.0295cm]
+\useasboundingbox (0,-0.001) rectangle (140.4,130);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (71,71);
+\node[font=\scriptsize,inner sep=0pt] at (35.5,35.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (72,0) rectangle (130,58);
+\node[font=\scriptsize,inner sep=0pt] at (101,29) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,71) rectangle (54,125);
+\node[font=\scriptsize,inner sep=0pt] at (27,98) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (85,58) rectangle (130,103);
+\node[font=\scriptsize,inner sep=0pt] at (107.5,80.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (54,72) rectangle (84,102);
+\node[font=\scriptsize,inner sep=0pt] at (69,87) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (54,102) rectangle (82,130);
+\node[font=\scriptsize,inner sep=0pt] at (68,116) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (82,104) rectangle (108,130);
+\node[font=\scriptsize,inner sep=0pt] at (95,117) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (109,109) rectangle (130,130);
+\node[font=\scriptsize,inner sep=0pt] at (119.5,119.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (71,58) rectangle (84,71);
+\node[font=\tiny,inner sep=0pt] at (77.5,64.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (124,103) rectangle (130,109);
+\node[font=\tiny,inner sep=0pt] at (127,106) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (130,130);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (132.6,0) rectangle (140.4,58);
+\node[font=\tiny,inner sep=0pt] at (136.5,29) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (132.6,58) rectangle (140.4,103);
+\node[font=\tiny,inner sep=0pt] at (136.5,80.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (132.6,103) rectangle (140.4,109);
+\node[font=\tiny,inner sep=0pt] at (136.5,106) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (132.6,109) rectangle (140.4,130);
+\node[font=\tiny,inner sep=0pt] at (136.5,119.5) {$7$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten362}$,\quad $L_{10}^*=130$\\ \scriptsize\thinmuskip=.8mu $(71,58,54,45,30,28,26,21,13,6)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.043cm,y=0.043cm]
+\useasboundingbox (0,-0.001) rectangle (96.12,89);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (47,47);
+\node[font=\scriptsize,inner sep=0pt] at (23.5,23.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (48,0) rectangle (89,41);
+\node[font=\scriptsize,inner sep=0pt] at (68.5,20.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,47) rectangle (38,85);
+\node[font=\scriptsize,inner sep=0pt] at (19,66) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (38,63) rectangle (64,89);
+\node[font=\scriptsize,inner sep=0pt] at (51,76) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (65,65) rectangle (89,89);
+\node[font=\scriptsize,inner sep=0pt] at (77,77) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (66,41) rectangle (89,64);
+\node[font=\scriptsize,inner sep=0pt] at (77.5,52.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (49,41) rectangle (66,58);
+\node[font=\scriptsize,inner sep=0pt] at (57.5,49.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (38,47) rectangle (46,55);
+\node[font=\tiny,inner sep=0pt] at (42,51) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (38,55) rectangle (45,62);
+\node[font=\tiny,inner sep=0pt] at (41.5,58.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (60,58) rectangle (65,63);
+\node[font=\tiny,inner sep=0pt] at (62.5,60.5) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (89,89);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (90.78,0) rectangle (96.12,41);
+\node[font=\tiny,inner sep=0pt] at (93.45,20.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (90.78,41) rectangle (96.12,58);
+\node[font=\tiny,inner sep=0pt] at (93.45,49.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (90.78,58) rectangle (96.12,63);
+\node[font=\tiny,inner sep=0pt] at (93.45,60.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (90.78,63) rectangle (96.12,89);
+\node[font=\tiny,inner sep=0pt] at (93.45,76) {$3$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten538}$,\quad $L_{10}^*=89$\\ \scriptsize\thinmuskip=.8mu $(47,41,38,26,24,23,17,8,7,5)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0485cm,y=0.0485cm]
+\useasboundingbox (0,-12.641) rectangle (85.32,79);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (47,47);
+\node[font=\scriptsize,inner sep=0pt] at (23.5,23.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (48,0) rectangle (79,31);
+\node[font=\scriptsize,inner sep=0pt] at (63.5,15.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (49,31) rectangle (79,61);
+\node[font=\scriptsize,inner sep=0pt] at (64,46) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,47) rectangle (25,72);
+\node[font=\scriptsize,inner sep=0pt] at (12.5,59.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (61,61) rectangle (79,79);
+\node[font=\scriptsize,inner sep=0pt] at (70,70) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (44,62) rectangle (61,79);
+\node[font=\scriptsize,inner sep=0pt] at (52.5,70.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (25,47) rectangle (41,63);
+\node[font=\scriptsize,inner sep=0pt] at (33,55) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (25,69) rectangle (35,79);
+\node[font=\scriptsize,inner sep=0pt] at (30,74) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (35,70) rectangle (44,79);
+\node[font=\scriptsize,inner sep=0pt] at (39.5,74.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (41,47) rectangle (49,55);
+\node[font=\tiny,inner sep=0pt] at (45,51) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (79,79);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.32) rectangle (25,-1.58);
+\node[font=\tiny,inner sep=0pt] at (12.5,-3.95) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (25,-6.32) rectangle (41,-1.58);
+\node[font=\tiny,inner sep=0pt] at (33,-3.95) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (41,-6.32) rectangle (49,-1.58);
+\node[font=\tiny,inner sep=0pt] at (45,-3.95) {$9$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (49,-6.32) rectangle (79,-1.58);
+\node[font=\tiny,inner sep=0pt] at (64,-3.95) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-12.64) rectangle (25,-7.9);
+\node[font=\tiny,inner sep=0pt] at (12.5,-10.27) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (25,-12.64) rectangle (35,-7.9);
+\node[font=\tiny,inner sep=0pt] at (30,-10.27) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (35,-12.64) rectangle (44,-7.9);
+\node[font=\tiny,inner sep=0pt] at (39.5,-10.27) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (44,-12.64) rectangle (61,-7.9);
+\node[font=\tiny,inner sep=0pt] at (52.5,-10.27) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (61,-12.64) rectangle (79,-7.9);
+\node[font=\tiny,inner sep=0pt] at (70,-10.27) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (80.58,0) rectangle (85.32,31);
+\node[font=\tiny,inner sep=0pt] at (82.95,15.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (80.58,31) rectangle (85.32,61);
+\node[font=\tiny,inner sep=0pt] at (82.95,46) {$2$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (80.58,61) rectangle (85.32,79);
+\node[font=\tiny,inner sep=0pt] at (82.95,70) {$4$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten758}$,\quad $L_{10}^*=79$\\ \scriptsize\thinmuskip=.8mu $(47,31,30,25,18,17,16,10,9,8)$}\par
+\end{minipage}\par
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0336cm,y=0.0336cm]
+\useasboundingbox (0,-18.241) rectangle (141.36,114);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (68,68);
+\node[font=\scriptsize,inner sep=0pt] at (34,34) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (69,0) rectangle (114,45);
+\node[font=\scriptsize,inner sep=0pt] at (91.5,22.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,68) rectangle (40,108);
+\node[font=\scriptsize,inner sep=0pt] at (20,88) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (40,75) rectangle (79,114);
+\node[font=\scriptsize,inner sep=0pt] at (59.5,94.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (68,45) rectangle (98,75);
+\node[font=\scriptsize,inner sep=0pt] at (83,60) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (93,93) rectangle (114,114);
+\node[font=\scriptsize,inner sep=0pt] at (103.5,103.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (79,75) rectangle (97,93);
+\node[font=\scriptsize,inner sep=0pt] at (88,84) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (97,76) rectangle (114,93);
+\node[font=\scriptsize,inner sep=0pt] at (105.5,84.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (98,60) rectangle (114,76);
+\node[font=\scriptsize,inner sep=0pt] at (106,68) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (99,45) rectangle (114,60);
+\node[font=\scriptsize,inner sep=0pt] at (106.5,52.5) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (114,114);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-9.12) rectangle (68,-2.28);
+\node[font=\tiny,inner sep=0pt] at (34,-5.7) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (68,-9.12) rectangle (98,-2.28);
+\node[font=\tiny,inner sep=0pt] at (83,-5.7) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (98,-9.12) rectangle (114,-2.28);
+\node[font=\tiny,inner sep=0pt] at (106,-5.7) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-18.24) rectangle (40,-11.4);
+\node[font=\tiny,inner sep=0pt] at (20,-14.82) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (40,-18.24) rectangle (79,-11.4);
+\node[font=\tiny,inner sep=0pt] at (59.5,-14.82) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (79,-18.24) rectangle (97,-11.4);
+\node[font=\tiny,inner sep=0pt] at (88,-14.82) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (97,-18.24) rectangle (114,-11.4);
+\node[font=\tiny,inner sep=0pt] at (105.5,-14.82) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (116.28,0) rectangle (123.12,45);
+\node[font=\tiny,inner sep=0pt] at (119.7,22.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (116.28,45) rectangle (123.12,75);
+\node[font=\tiny,inner sep=0pt] at (119.7,60) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (116.28,75) rectangle (123.12,114);
+\node[font=\tiny,inner sep=0pt] at (119.7,94.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (125.4,0) rectangle (132.24,45);
+\node[font=\tiny,inner sep=0pt] at (128.82,22.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (125.4,45) rectangle (132.24,75);
+\node[font=\tiny,inner sep=0pt] at (128.82,60) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (125.4,75) rectangle (132.24,93);
+\node[font=\tiny,inner sep=0pt] at (128.82,84) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (125.4,93) rectangle (132.24,114);
+\node[font=\tiny,inner sep=0pt] at (128.82,103.5) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (134.52,0) rectangle (141.36,45);
+\node[font=\tiny,inner sep=0pt] at (137.94,22.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (134.52,45) rectangle (141.36,60);
+\node[font=\tiny,inner sep=0pt] at (137.94,52.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (134.52,60) rectangle (141.36,76);
+\node[font=\tiny,inner sep=0pt] at (137.94,68) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (134.52,76) rectangle (141.36,93);
+\node[font=\tiny,inner sep=0pt] at (137.94,84.5) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (134.52,93) rectangle (141.36,114);
+\node[font=\tiny,inner sep=0pt] at (137.94,103.5) {$5$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten879}$,\quad $L_{10}^*=114$\\ \scriptsize\thinmuskip=.8mu $(68,45,40,39,30,21,18,17,16,15)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0737cm,y=0.0737cm]
+\useasboundingbox (0,-8.321) rectangle (56.16,52);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (28,28);
+\node[font=\scriptsize,inner sep=0pt] at (14,14) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (30,0) rectangle (52,22);
+\node[font=\scriptsize,inner sep=0pt] at (41,11) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (15,32) rectangle (35,52);
+\node[font=\scriptsize,inner sep=0pt] at (25,42) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (36,36) rectangle (52,52);
+\node[font=\scriptsize,inner sep=0pt] at (44,44) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,28) rectangle (15,43);
+\node[font=\scriptsize,inner sep=0pt] at (7.5,35.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (40,22) rectangle (52,34);
+\node[font=\scriptsize,inner sep=0pt] at (46,28) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (28,22) rectangle (37,31);
+\node[font=\scriptsize,inner sep=0pt] at (32.5,26.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,44) rectangle (8,52);
+\node[font=\scriptsize,inner sep=0pt] at (4,48) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (8,45) rectangle (15,52);
+\node[font=\scriptsize,inner sep=0pt] at (11.5,48.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (35,31) rectangle (40,36);
+\node[font=\tiny,inner sep=0pt] at (37.5,33.5) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (52,52);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-4.16) rectangle (15,-1.04);
+\node[font=\tiny,inner sep=0pt] at (7.5,-2.6) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (15,-4.16) rectangle (35,-1.04);
+\node[font=\tiny,inner sep=0pt] at (25,-2.6) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (35,-4.16) rectangle (40,-1.04);
+\node[font=\tiny,inner sep=0pt] at (37.5,-2.6) {$9$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (40,-4.16) rectangle (52,-1.04);
+\node[font=\tiny,inner sep=0pt] at (46,-2.6) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-8.32) rectangle (8,-5.2);
+\node[font=\tiny,inner sep=0pt] at (4,-6.76) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (8,-8.32) rectangle (15,-5.2);
+\node[font=\tiny,inner sep=0pt] at (11.5,-6.76) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (15,-8.32) rectangle (35,-5.2);
+\node[font=\tiny,inner sep=0pt] at (25,-6.76) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (35,-8.32) rectangle (40,-5.2);
+\node[font=\tiny,inner sep=0pt] at (37.5,-6.76) {$9$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (40,-8.32) rectangle (52,-5.2);
+\node[font=\tiny,inner sep=0pt] at (46,-6.76) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (53.04,0) rectangle (56.16,22);
+\node[font=\tiny,inner sep=0pt] at (54.6,11) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (53.04,22) rectangle (56.16,31);
+\node[font=\tiny,inner sep=0pt] at (54.6,26.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (53.04,31) rectangle (56.16,36);
+\node[font=\tiny,inner sep=0pt] at (54.6,33.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (53.04,36) rectangle (56.16,52);
+\node[font=\tiny,inner sep=0pt] at (54.6,44) {$3$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten997}$,\quad $L_{10}^*=52$\\ \scriptsize\thinmuskip=.8mu $(28,22,20,16,15,12,9,8,7,5)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0239cm,y=0.0239cm]
+\useasboundingbox (0,-0.001) rectangle (172.8,160);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (80,80);
+\node[font=\scriptsize,inner sep=0pt] at (40,40) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (81,0) rectangle (160,79);
+\node[font=\scriptsize,inner sep=0pt] at (120.5,39.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,80) rectangle (72,152);
+\node[font=\scriptsize,inner sep=0pt] at (36,116) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (72,80) rectangle (143,151);
+\node[font=\scriptsize,inner sep=0pt] at (107.5,115.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (144,94) rectangle (160,110);
+\node[font=\tiny,inner sep=0pt] at (152,102) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (145,79) rectangle (160,94);
+\node[font=\tiny,inner sep=0pt] at (152.5,86.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (146,110) rectangle (160,124);
+\node[font=\tiny,inner sep=0pt] at (153,117) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (147,136) rectangle (160,149);
+\node[font=\tiny,inner sep=0pt] at (153.5,142.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (148,124) rectangle (160,136);
+\node[font=\tiny,inner sep=0pt] at (154,130) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (149,149) rectangle (160,160);
+\node[font=\tiny,inner sep=0pt] at (154.5,154.5) {$9$};
+\draw[line width=0.8pt] (0,0) rectangle (160,160);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,0) rectangle (172.8,79);
+\node[font=\tiny,inner sep=0pt] at (168,39.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,79) rectangle (172.8,94);
+\node[font=\tiny,inner sep=0pt] at (168,86.5) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,94) rectangle (172.8,110);
+\node[font=\tiny,inner sep=0pt] at (168,102) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,110) rectangle (172.8,124);
+\node[font=\tiny,inner sep=0pt] at (168,117) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,124) rectangle (172.8,136);
+\node[font=\tiny,inner sep=0pt] at (168,130) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,136) rectangle (172.8,149);
+\node[font=\tiny,inner sep=0pt] at (168,142.5) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (163.2,149) rectangle (172.8,160);
+\node[font=\tiny,inner sep=0pt] at (168,154.5) {$9$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{ten1116}$,\quad $L_{10}^*=160$\\ \scriptsize\thinmuskip=.8mu $(80,79,72,71,16,15,14,13,12,11)$}\par
+\end{minipage}\par
+\vfill
+\clearpage
+\clearpage
+\vspace*{\fill}
+\begin{center}{\scshape Eleven squares}\end{center}
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0947cm,y=0.0947cm]
+\useasboundingbox (0,-12.161) rectangle (50.16,42.8);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (21,21);
+\node[font=\scriptsize,inner sep=0pt] at (10.5,10.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (22,9) rectangle (38,25);
+\node[font=\scriptsize,inner sep=0pt] at (30,17) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,21) rectangle (15,36);
+\node[font=\scriptsize,inner sep=0pt] at (7.5,28.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (25,25) rectangle (38,38);
+\node[font=\scriptsize,inner sep=0pt] at (31.5,31.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (15,28) rectangle (25,38);
+\node[font=\scriptsize,inner sep=0pt] at (20,33) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (29,0) rectangle (38,9);
+\node[font=\scriptsize,inner sep=0pt] at (33.5,4.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (21,0) rectangle (29,8);
+\node[font=\scriptsize,inner sep=0pt] at (25,4) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (15,21) rectangle (22,28);
+\node[font=\scriptsize,inner sep=0pt] at (18.5,24.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (22,25) rectangle (25,28);
+\node[font=\tiny,inner sep=0pt] at (23.5,26.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,36) rectangle (2,38);
+\draw[line width=0.2pt,black!65] (1,37) -- (-1.2,41.2);
+\node[font=\tiny,inner sep=0.6pt,fill=white] at (-1.2,41.2) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (2,37) rectangle (3,38);
+\draw[line width=0.2pt,black!65] (2.5,37.5) -- (4.6,41.2);
+\node[font=\tiny,inner sep=0.6pt,fill=white] at (4.6,41.2) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (38,38);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-3.04) rectangle (21,-0.76);
+\node[font=\tiny,inner sep=0pt] at (10.5,-1.9) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (21,-3.04) rectangle (29,-0.76);
+\node[font=\tiny,inner sep=0pt] at (25,-1.9) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (29,-3.04) rectangle (38,-0.76);
+\node[font=\tiny,inner sep=0pt] at (33.5,-1.9) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.08) rectangle (15,-3.8);
+\node[font=\tiny,inner sep=0pt] at (7.5,-4.94) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (15,-6.08) rectangle (22,-3.8);
+\node[font=\tiny,inner sep=0pt] at (18.5,-4.94) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (22,-6.08) rectangle (38,-3.8);
+\node[font=\tiny,inner sep=0pt] at (30,-4.94) {$1$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-9.12) rectangle (15,-6.84);
+\node[font=\tiny,inner sep=0pt] at (7.5,-7.98) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (15,-9.12) rectangle (25,-6.84);
+\node[font=\tiny,inner sep=0pt] at (20,-7.98) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (25,-9.12) rectangle (38,-6.84);
+\node[font=\tiny,inner sep=0pt] at (31.5,-7.98) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-12.16) rectangle (15,-9.88);
+\node[font=\tiny,inner sep=0pt] at (7.5,-11.02) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (15,-12.16) rectangle (22,-9.88);
+\node[font=\tiny,inner sep=0pt] at (18.5,-11.02) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (22,-12.16) rectangle (25,-9.88);
+\node[font=\tiny,inner sep=0pt] at (23.5,-11.02) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (25,-12.16) rectangle (38,-9.88);
+\node[font=\tiny,inner sep=0pt] at (31.5,-11.02) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (38.76,0) rectangle (41.04,21);
+\node[font=\tiny,inner sep=0pt] at (39.9,10.5) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (38.76,21) rectangle (41.04,36);
+\node[font=\tiny,inner sep=0pt] at (39.9,28.5) {$2$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (38.76,36) rectangle (41.04,38);
+\node[font=\tiny,inner sep=0pt] at (39.9,37) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (41.8,0) rectangle (44.08,21);
+\node[font=\tiny,inner sep=0pt] at (42.94,10.5) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (41.8,21) rectangle (44.08,28);
+\node[font=\tiny,inner sep=0pt] at (42.94,24.5) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (41.8,28) rectangle (44.08,38);
+\node[font=\tiny,inner sep=0pt] at (42.94,33) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.84,0) rectangle (47.12,9);
+\node[font=\tiny,inner sep=0pt] at (45.98,4.5) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.84,9) rectangle (47.12,25);
+\node[font=\tiny,inner sep=0pt] at (45.98,17) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (44.84,25) rectangle (47.12,38);
+\node[font=\tiny,inner sep=0pt] at (45.98,31.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (47.88,0) rectangle (50.16,9);
+\node[font=\tiny,inner sep=0pt] at (49.02,4.5) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (47.88,9) rectangle (50.16,25);
+\node[font=\tiny,inner sep=0pt] at (49.02,17) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (47.88,25) rectangle (50.16,28);
+\node[font=\tiny,inner sep=0pt] at (49.02,26.5) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (47.88,28) rectangle (50.16,38);
+\node[font=\tiny,inner sep=0pt] at (49.02,33) {$4$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven1084}$,\quad $L_{11}^*=38$\\ \scriptsize\thinmuskip=.8mu $(21,16,15,13,10,9,8,7,3,2,1)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0182cm,y=0.0182cm]
+\useasboundingbox (0,-31.681) rectangle (198,198);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,57) rectangle (75,132);
+\node[font=\scriptsize,inner sep=0pt] at (37.5,94.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (126,0) rectangle (198,72);
+\node[font=\scriptsize,inner sep=0pt] at (162,36) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (128,128) rectangle (198,198);
+\node[font=\scriptsize,inner sep=0pt] at (163,163) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,133) rectangle (65,198);
+\node[font=\scriptsize,inner sep=0pt] at (32.5,165.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (65,136) rectangle (127,198);
+\node[font=\scriptsize,inner sep=0pt] at (96,167) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (57,57);
+\node[font=\scriptsize,inner sep=0pt] at (28.5,28.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (143,72) rectangle (198,127);
+\node[font=\scriptsize,inner sep=0pt] at (170.5,99.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (75,83) rectangle (128,136);
+\node[font=\scriptsize,inner sep=0pt] at (101.5,109.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (75,35) rectangle (122,82);
+\node[font=\scriptsize,inner sep=0pt] at (98.5,58.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (91,0) rectangle (126,35);
+\node[font=\scriptsize,inner sep=0pt] at (108.5,17.5) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (57,0) rectangle (91,34);
+\node[font=\scriptsize,inner sep=0pt] at (74,17) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (198,198);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-15.84) rectangle (75,-3.96);
+\node[font=\tiny,inner sep=0pt] at (37.5,-9.9) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (75,-15.84) rectangle (128,-3.96);
+\node[font=\tiny,inner sep=0pt] at (101.5,-9.9) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (128,-15.84) rectangle (198,-3.96);
+\node[font=\tiny,inner sep=0pt] at (163,-9.9) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-31.68) rectangle (57,-19.8);
+\node[font=\tiny,inner sep=0pt] at (28.5,-25.74) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (57,-31.68) rectangle (91,-19.8);
+\node[font=\tiny,inner sep=0pt] at (74,-25.74) {$10$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (91,-31.68) rectangle (126,-19.8);
+\node[font=\tiny,inner sep=0pt] at (108.5,-25.74) {$9$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (126,-31.68) rectangle (198,-19.8);
+\node[font=\tiny,inner sep=0pt] at (162,-25.74) {$1$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven1599}$,\quad $L_{11}^*=198$\\ \scriptsize\thinmuskip=.8mu $(75,72,70,65,62,57,55,53,47,35,34)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0208cm,y=0.0208cm]
+\useasboundingbox (0,-13.841) rectangle (173,173);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (77,77);
+\node[font=\scriptsize,inner sep=0pt] at (38.5,38.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (110,48) rectangle (173,111);
+\node[font=\scriptsize,inner sep=0pt] at (141.5,79.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (112,112) rectangle (173,173);
+\node[font=\scriptsize,inner sep=0pt] at (142.5,142.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,114) rectangle (59,173);
+\node[font=\scriptsize,inner sep=0pt] at (29.5,143.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (59,121) rectangle (111,173);
+\node[font=\scriptsize,inner sep=0pt] at (85,147) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (125,0) rectangle (173,48);
+\node[font=\scriptsize,inner sep=0pt] at (149,24) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (77,0) rectangle (124,47);
+\node[font=\scriptsize,inner sep=0pt] at (100.5,23.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (72,83) rectangle (110,121);
+\node[font=\scriptsize,inner sep=0pt] at (91,102) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (35,77) rectangle (71,113);
+\node[font=\scriptsize,inner sep=0pt] at (53,95) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,77) rectangle (35,112);
+\node[font=\scriptsize,inner sep=0pt] at (17.5,94.5) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (77,47) rectangle (110,80);
+\node[font=\scriptsize,inner sep=0pt] at (93.5,63.5) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (173,173);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-13.84) rectangle (77,-3.46);
+\node[font=\tiny,inner sep=0pt] at (38.5,-8.65) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (77,-13.84) rectangle (110,-3.46);
+\node[font=\tiny,inner sep=0pt] at (93.5,-8.65) {$10$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (110,-13.84) rectangle (173,-3.46);
+\node[font=\tiny,inner sep=0pt] at (141.5,-8.65) {$1$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven1731}$,\quad $L_{11}^*=173$\\ \scriptsize\thinmuskip=.8mu $(77,63,61,59,52,48,47,38,36,35,33)$}\par
+\end{minipage}\par
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0253cm,y=0.0253cm]
+\useasboundingbox (0,-22.721) rectangle (164.72,142);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (33,37) rectangle (88,92);
+\node[font=\scriptsize,inner sep=0pt] at (60.5,64.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (88,36) rectangle (142,90);
+\node[font=\scriptsize,inner sep=0pt] at (115,63) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (90,90) rectangle (142,142);
+\node[font=\scriptsize,inner sep=0pt] at (116,116) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (43,98) rectangle (87,142);
+\node[font=\scriptsize,inner sep=0pt] at (65,120) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,99) rectangle (43,142);
+\node[font=\scriptsize,inner sep=0pt] at (21.5,120.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,0) rectangle (71,37);
+\node[font=\scriptsize,inner sep=0pt] at (52.5,18.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (106,0) rectangle (142,36);
+\node[font=\scriptsize,inner sep=0pt] at (124,18) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (71,0) rectangle (106,35);
+\node[font=\scriptsize,inner sep=0pt] at (88.5,17.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (34,34);
+\node[font=\scriptsize,inner sep=0pt] at (17,17) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,66) rectangle (33,99);
+\node[font=\scriptsize,inner sep=0pt] at (16.5,82.5) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,34) rectangle (32,66);
+\node[font=\scriptsize,inner sep=0pt] at (16,50) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (142,142);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-11.36) rectangle (33,-2.84);
+\node[font=\tiny,inner sep=0pt] at (16.5,-7.1) {$9$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (33,-11.36) rectangle (88,-2.84);
+\node[font=\tiny,inner sep=0pt] at (60.5,-7.1) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (88,-11.36) rectangle (142,-2.84);
+\node[font=\tiny,inner sep=0pt] at (115,-7.1) {$1$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-22.72) rectangle (34,-14.2);
+\node[font=\tiny,inner sep=0pt] at (17,-18.46) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (34,-22.72) rectangle (71,-14.2);
+\node[font=\tiny,inner sep=0pt] at (52.5,-18.46) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (71,-22.72) rectangle (106,-14.2);
+\node[font=\tiny,inner sep=0pt] at (88.5,-18.46) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (106,-22.72) rectangle (142,-14.2);
+\node[font=\tiny,inner sep=0pt] at (124,-18.46) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,0) rectangle (153.36,36);
+\node[font=\tiny,inner sep=0pt] at (149.1,18) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,36) rectangle (153.36,90);
+\node[font=\tiny,inner sep=0pt] at (149.1,63) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,90) rectangle (153.36,142);
+\node[font=\tiny,inner sep=0pt] at (149.1,116) {$2$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (156.2,0) rectangle (164.72,34);
+\node[font=\tiny,inner sep=0pt] at (160.46,17) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (156.2,34) rectangle (164.72,66);
+\node[font=\tiny,inner sep=0pt] at (160.46,50) {$10$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (156.2,66) rectangle (164.72,99);
+\node[font=\tiny,inner sep=0pt] at (160.46,82.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (156.2,99) rectangle (164.72,142);
+\node[font=\tiny,inner sep=0pt] at (160.46,120.5) {$4$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven2284}$,\quad $L_{11}^*=142$\\ \scriptsize\thinmuskip=.8mu $(55,54,52,44,43,37,36,35,34,33,32)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0229cm,y=0.0229cm]
+\useasboundingbox (0,-25.121) rectangle (169.56,157);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (82,82);
+\node[font=\scriptsize,inner sep=0pt] at (41,41) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (94,0) rectangle (157,63);
+\node[font=\scriptsize,inner sep=0pt] at (125.5,31.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (49,105) rectangle (101,157);
+\node[font=\scriptsize,inner sep=0pt] at (75,131) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (107,107) rectangle (157,157);
+\node[font=\scriptsize,inner sep=0pt] at (132,132) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,82) rectangle (49,131);
+\node[font=\scriptsize,inner sep=0pt] at (24.5,106.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (114,63) rectangle (157,106);
+\node[font=\scriptsize,inner sep=0pt] at (135.5,84.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (83,63) rectangle (114,94);
+\node[font=\scriptsize,inner sep=0pt] at (98.5,78.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (24,132) rectangle (49,157);
+\node[font=\scriptsize,inner sep=0pt] at (36.5,144.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,133) rectangle (24,157);
+\node[font=\scriptsize,inner sep=0pt] at (12,145) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (49,82) rectangle (71,104);
+\node[font=\scriptsize,inner sep=0pt] at (60,93) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (101,94) rectangle (114,107);
+\node[font=\tiny,inner sep=0pt] at (107.5,100.5) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (157,157);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-12.56) rectangle (49,-3.14);
+\node[font=\tiny,inner sep=0pt] at (24.5,-7.85) {$4$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (49,-12.56) rectangle (101,-3.14);
+\node[font=\tiny,inner sep=0pt] at (75,-7.85) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (101,-12.56) rectangle (114,-3.14);
+\node[font=\tiny,inner sep=0pt] at (107.5,-7.85) {$10$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (114,-12.56) rectangle (157,-3.14);
+\node[font=\tiny,inner sep=0pt] at (135.5,-7.85) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-25.12) rectangle (24,-15.7);
+\node[font=\tiny,inner sep=0pt] at (12,-20.41) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (24,-25.12) rectangle (49,-15.7);
+\node[font=\tiny,inner sep=0pt] at (36.5,-20.41) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (49,-25.12) rectangle (101,-15.7);
+\node[font=\tiny,inner sep=0pt] at (75,-20.41) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (101,-25.12) rectangle (114,-15.7);
+\node[font=\tiny,inner sep=0pt] at (107.5,-20.41) {$10$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (114,-25.12) rectangle (157,-15.7);
+\node[font=\tiny,inner sep=0pt] at (135.5,-20.41) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (160.14,0) rectangle (169.56,63);
+\node[font=\tiny,inner sep=0pt] at (164.85,31.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (160.14,63) rectangle (169.56,94);
+\node[font=\tiny,inner sep=0pt] at (164.85,78.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (160.14,94) rectangle (169.56,107);
+\node[font=\tiny,inner sep=0pt] at (164.85,100.5) {$10$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (160.14,107) rectangle (169.56,157);
+\node[font=\tiny,inner sep=0pt] at (164.85,132) {$3$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven5623}$,\quad $L_{11}^*=157$\\ \scriptsize\thinmuskip=.8mu $(82,63,52,50,49,43,31,25,24,22,13)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0643cm,y=0.0643cm]
+\useasboundingbox (0,-13.441) rectangle (64.96,56);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (34,34);
+\node[font=\scriptsize,inner sep=0pt] at (17,17) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,0) rectangle (56,22);
+\node[font=\scriptsize,inner sep=0pt] at (45,11) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,34) rectangle (20,54);
+\node[font=\scriptsize,inner sep=0pt] at (10,44) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (20,37) rectangle (39,56);
+\node[font=\scriptsize,inner sep=0pt] at (29.5,46.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (39,39) rectangle (56,56);
+\node[font=\scriptsize,inner sep=0pt] at (47.5,47.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (40,22) rectangle (56,38);
+\node[font=\scriptsize,inner sep=0pt] at (48,30) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (34,22) rectangle (40,28);
+\node[font=\tiny,inner sep=0pt] at (37,25) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (35,28) rectangle (40,33);
+\node[font=\tiny,inner sep=0pt] at (37.5,30.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (36,33) rectangle (40,37);
+\node[font=\tiny,inner sep=0pt] at (38,35) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (20,34) rectangle (23,37);
+\node[font=\tiny,inner sep=0pt] at (21.5,35.5) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (23,34) rectangle (24,35);
+\draw[line width=0.2pt,black!65] (23.5,34.5) -- (28,35.5);
+\node[font=\tiny,inner sep=0.6pt] at (28,35.5) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (56,56);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-4.48) rectangle (34,-1.12);
+\node[font=\tiny,inner sep=0pt] at (17,-2.8) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (34,-4.48) rectangle (56,-1.12);
+\node[font=\tiny,inner sep=0pt] at (45,-2.8) {$1$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-8.96) rectangle (34,-5.6);
+\node[font=\tiny,inner sep=0pt] at (17,-7.28) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (34,-8.96) rectangle (40,-5.6);
+\node[font=\tiny,inner sep=0pt] at (37,-7.28) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (40,-8.96) rectangle (56,-5.6);
+\node[font=\tiny,inner sep=0pt] at (48,-7.28) {$5$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-13.44) rectangle (20,-10.08);
+\node[font=\tiny,inner sep=0pt] at (10,-11.76) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (20,-13.44) rectangle (39,-10.08);
+\node[font=\tiny,inner sep=0pt] at (29.5,-11.76) {$3$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (39,-13.44) rectangle (56,-10.08);
+\node[font=\tiny,inner sep=0pt] at (47.5,-11.76) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (57.12,0) rectangle (60.48,34);
+\node[font=\tiny,inner sep=0pt] at (58.8,17) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (57.12,34) rectangle (60.48,37);
+\node[font=\tiny,inner sep=0pt] at (58.8,35.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (57.12,37) rectangle (60.48,56);
+\node[font=\tiny,inner sep=0pt] at (58.8,46.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (61.6,0) rectangle (64.96,22);
+\node[font=\tiny,inner sep=0pt] at (63.28,11) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (61.6,22) rectangle (64.96,28);
+\node[font=\tiny,inner sep=0pt] at (63.28,25) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (61.6,28) rectangle (64.96,33);
+\node[font=\tiny,inner sep=0pt] at (63.28,30.5) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (61.6,33) rectangle (64.96,37);
+\node[font=\tiny,inner sep=0pt] at (63.28,35) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (61.6,37) rectangle (64.96,56);
+\node[font=\tiny,inner sep=0pt] at (63.28,46.5) {$3$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven5862}$,\quad $L_{11}^*=56$\\ \scriptsize\thinmuskip=.8mu $(34,22,20,19,17,16,6,5,4,3,1)$}\par
+\end{minipage}\par
+\vfill
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0456cm,y=0.0456cm]
+\useasboundingbox (0,-6.321) rectangle (91.64,79);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (46,46);
+\node[font=\scriptsize,inner sep=0pt] at (23,23) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (47,0) rectangle (79,32);
+\node[font=\scriptsize,inner sep=0pt] at (63,16) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,46) rectangle (30,76);
+\node[font=\scriptsize,inner sep=0pt] at (15,61) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (52,52) rectangle (79,79);
+\node[font=\scriptsize,inner sep=0pt] at (65.5,65.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (59,32) rectangle (79,52);
+\node[font=\scriptsize,inner sep=0pt] at (69,42) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (30,60) rectangle (49,79);
+\node[font=\scriptsize,inner sep=0pt] at (39.5,69.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (46,32) rectangle (59,45);
+\node[font=\scriptsize,inner sep=0pt] at (52.5,38.5) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (30,46) rectangle (41,57);
+\node[font=\scriptsize,inner sep=0pt] at (35.5,51.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (41,50) rectangle (51,60);
+\node[font=\scriptsize,inner sep=0pt] at (46,55) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (53,45) rectangle (59,51);
+\node[font=\tiny,inner sep=0pt] at (56,48) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (48,45) rectangle (53,50);
+\node[font=\tiny,inner sep=0pt] at (50.5,47.5) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (79,79);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-6.32) rectangle (46,-1.58);
+\node[font=\tiny,inner sep=0pt] at (23,-3.95) {$0$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (46,-6.32) rectangle (59,-1.58);
+\node[font=\tiny,inner sep=0pt] at (52.5,-3.95) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (59,-6.32) rectangle (79,-1.58);
+\node[font=\tiny,inner sep=0pt] at (69,-3.95) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (80.58,0) rectangle (85.32,32);
+\node[font=\tiny,inner sep=0pt] at (82.95,16) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (80.58,32) rectangle (85.32,52);
+\node[font=\tiny,inner sep=0pt] at (82.95,42) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (80.58,52) rectangle (85.32,79);
+\node[font=\tiny,inner sep=0pt] at (82.95,65.5) {$3$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.9,0) rectangle (91.64,32);
+\node[font=\tiny,inner sep=0pt] at (89.27,16) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.9,32) rectangle (91.64,45);
+\node[font=\tiny,inner sep=0pt] at (89.27,38.5) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.9,45) rectangle (91.64,50);
+\node[font=\tiny,inner sep=0pt] at (89.27,47.5) {$10$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.9,50) rectangle (91.64,60);
+\node[font=\tiny,inner sep=0pt] at (89.27,55) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (86.9,60) rectangle (91.64,79);
+\node[font=\tiny,inner sep=0pt] at (89.27,69.5) {$5$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven7335}$,\quad $L_{11}^*=79$\\ \scriptsize\thinmuskip=.8mu $(46,32,30,27,20,19,13,11,10,6,5)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0253cm,y=0.0253cm]
+\useasboundingbox (0,-11.361) rectangle (153.36,142);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (73,73);
+\node[font=\scriptsize,inner sep=0pt] at (36.5,36.5) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (75,0) rectangle (142,67);
+\node[font=\scriptsize,inner sep=0pt] at (108.5,33.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,73) rectangle (57,130);
+\node[font=\scriptsize,inner sep=0pt] at (28.5,101.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (91,91) rectangle (142,142);
+\node[font=\scriptsize,inner sep=0pt] at (116.5,116.5) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (57,109) rectangle (90,142);
+\node[font=\scriptsize,inner sep=0pt] at (73.5,125.5) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (119,67) rectangle (142,90);
+\node[font=\scriptsize,inner sep=0pt] at (130.5,78.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (97,67) rectangle (119,89);
+\node[font=\scriptsize,inner sep=0pt] at (108,78) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (76,67) rectangle (97,88);
+\node[font=\scriptsize,inner sep=0pt] at (86.5,77.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (57,73) rectangle (76,92);
+\node[font=\scriptsize,inner sep=0pt] at (66.5,82.5) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (57,92) rectangle (74,109);
+\node[font=\scriptsize,inner sep=0pt] at (65.5,100.5) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (74,93) rectangle (90,109);
+\node[font=\tiny,inner sep=0pt] at (82,101) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (142,142);
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (0,-11.36) rectangle (57,-2.84);
+\node[font=\tiny,inner sep=0pt] at (28.5,-7.1) {$2$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (57,-11.36) rectangle (76,-2.84);
+\node[font=\tiny,inner sep=0pt] at (66.5,-7.1) {$8$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (76,-11.36) rectangle (97,-2.84);
+\node[font=\tiny,inner sep=0pt] at (86.5,-7.1) {$7$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (97,-11.36) rectangle (119,-2.84);
+\node[font=\tiny,inner sep=0pt] at (108,-7.1) {$6$};
+\filldraw[fill=hc!28,draw=hc!70!black,line width=0.3pt] (119,-11.36) rectangle (142,-2.84);
+\node[font=\tiny,inner sep=0pt] at (130.5,-7.1) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,0) rectangle (153.36,73);
+\node[font=\tiny,inner sep=0pt] at (149.1,36.5) {$0$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,73) rectangle (153.36,92);
+\node[font=\tiny,inner sep=0pt] at (149.1,82.5) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,92) rectangle (153.36,109);
+\node[font=\tiny,inner sep=0pt] at (149.1,100.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (144.84,109) rectangle (153.36,142);
+\node[font=\tiny,inner sep=0pt] at (149.1,125.5) {$4$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven7477}$,\quad $L_{11}^*=142$\\ \scriptsize\thinmuskip=.8mu $(73,67,57,51,33,23,22,21,19,17,16)$}\par
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering
+\begin{tikzpicture}[x=0.0173cm,y=0.0173cm]
+\useasboundingbox (0,-0.001) rectangle (224.64,208);
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,0) rectangle (104,104);
+\node[font=\scriptsize,inner sep=0pt] at (52,52) {$0$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (105,0) rectangle (208,103);
+\node[font=\scriptsize,inner sep=0pt] at (156.5,51.5) {$1$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (0,104) rectangle (95,199);
+\node[font=\scriptsize,inner sep=0pt] at (47.5,151.5) {$2$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (95,104) rectangle (189,198);
+\node[font=\scriptsize,inner sep=0pt] at (142,151) {$3$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (190,118) rectangle (208,136);
+\node[font=\tiny,inner sep=0pt] at (199,127) {$4$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (191,179) rectangle (208,196);
+\node[font=\tiny,inner sep=0pt] at (199.5,187.5) {$5$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (192,136) rectangle (208,152);
+\node[font=\tiny,inner sep=0pt] at (200,144) {$6$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (193,103) rectangle (208,118);
+\node[font=\tiny,inner sep=0pt] at (200.5,110.5) {$7$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (194,152) rectangle (208,166);
+\node[font=\tiny,inner sep=0pt] at (201,159) {$8$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (195,166) rectangle (208,179);
+\node[font=\tiny,inner sep=0pt] at (201.5,172.5) {$9$};
+\filldraw[fill=black!7,draw=black,line width=0.4pt] (196,196) rectangle (208,208);
+\node[font=\tiny,inner sep=0pt] at (202,202) {$10$};
+\draw[line width=0.8pt] (0,0) rectangle (208,208);
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,0) rectangle (224.64,103);
+\node[font=\tiny,inner sep=0pt] at (218.4,51.5) {$1$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,103) rectangle (224.64,118);
+\node[font=\tiny,inner sep=0pt] at (218.4,110.5) {$7$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,118) rectangle (224.64,136);
+\node[font=\tiny,inner sep=0pt] at (218.4,127) {$4$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,136) rectangle (224.64,152);
+\node[font=\tiny,inner sep=0pt] at (218.4,144) {$6$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,152) rectangle (224.64,166);
+\node[font=\tiny,inner sep=0pt] at (218.4,159) {$8$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,166) rectangle (224.64,179);
+\node[font=\tiny,inner sep=0pt] at (218.4,172.5) {$9$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,179) rectangle (224.64,196);
+\node[font=\tiny,inner sep=0pt] at (218.4,187.5) {$5$};
+\filldraw[fill=vc!28,draw=vc!70!black,line width=0.3pt] (212.16,196) rectangle (224.64,208);
+\node[font=\tiny,inner sep=0pt] at (218.4,202) {$10$};
+\end{tikzpicture}\par
+\smallskip{\footnotesize $\st{eleven8218}$,\quad $L_{11}^*=208$\\ \scriptsize\thinmuskip=.8mu $(104,103,95,94,18,17,16,15,14,13,12)$}\par
+\end{minipage}\par
+\vfill
+\clearpage
+
+\subsection{Nine squares}\label{sec:ex9}
+The strategy $\st{nine1}$ arranges nine squares of similar size in a distorted
+$3\times3$ grid. The witness of $\st{nine41}$ is the one at which the squares
+fill the largest part of the container, about $95.9\%$, among all witnesses for nine squares. For $\st{nine97}$ five
+different sums are equal to the container side at the witness, the most for nine squares. In $\st{nine150}$ the four largest
+squares form a $2\times2$ grid, and the other five stand in a column on top of $Q_1$.
+The strategy $\st{nine4}$ is the only one for nine squares that places squares below $Q_0$:
+$Q_7$ and $Q_8$ lie below it, and other squares lie above it and to its right, so $Q_0$ can
+touch no side of the container except the left one. The strategy $\st{nine89}$ is one of five
+with six listed sums, the largest number for nine squares. In the placement of $\st{nine74}$,
+the three smallest squares touch no side of the container.
+
+The strategies $\st{nine140}$ and $\st{nine149}$ explain why
+$L_9^*$ needs $150$ strategies but only $149$ convex functions. No strategy can replace both,
+but a single convex function can, a maximum of $17$ linear functions with
+rational coefficients. It is not the cost of a strategy.
+
+\subsection{Ten squares}\label{sec:ex10}
+The strategy $\st{ten18}$ is one of the four for which $L_{10}^*=L_9^*$ whenever it is the only
+strategy of least cost. At the witness shown, $Q_9$ has side $1$ and lies in a gap at the left edge of the container. The
+strategy $\st{ten272}$ is the only one for ten squares in which $Q_1$ lies both to the right of $Q_0$ and
+above it. The strategy $\st{ten758}$ allowed us to shorten the list: it never costs more than either
+of two strategies in the list first found, which had $1117$ members. At the witness of $\st{ten362}$ the squares fill about
+$96.8\%$ of the container, the most for ten squares. For $\st{ten879}$ five different sums are equal to the
+container side. Six strategies for ten squares place squares below $Q_0$. In $\st{ten210}$
+these are $Q_6$ and $Q_7$, and as for $\st{nine4}$, $Q_0$ can touch only the left side of the
+container. The strategy $\st{ten997}$ is one of eight with eight listed sums, the largest number for
+ten squares. In the placement of $\st{ten538}$, the four smallest squares touch no side of the
+container.
+
+\subsection{Eleven squares}
+With eleven squares, $Q_0$ can be surrounded. In $\st{eleven2284}$ there are
+squares to the left of $Q_0$, to its right, below it, and above it. The same
+is true for $\st{eleven2285}$, $\st{eleven2287}$, and $\st{eleven2288}$, and for no other
+strategy in the lists for seven to eleven squares. At the witness of $\st{eleven1731}$ the squares fill about $98.1\%$ of the
+container, the most in the catalog. For $\st{eleven1084}$ eight different sums are equal to the
+container side at the witness, the most in the catalog. Seven of them are listed sums; the
+eighth is $s_2+s_3+s_4$ from $L_6^*$. This is why the drawing has eight bars while
+Table~\ref{tab:sums} lists seven sums. In $208$ strategies for eleven squares
+some squares lie below $Q_0$; in $\st{eleven1599}$ these are $Q_5$, $Q_9$, and $Q_{10}$. In the
+placements of $\st{eleven7477}$ and $\st{eleven5862}$, the five smallest squares touch no side of the
+container. The strategy $\st{eleven5862}$ is also one of the $43$ for which
+$L_{11}^*=L_{10}^*$ whenever it is the only strategy of least cost; at its witness, $s_{10}=1$. The strategy $\st{eleven5623}$ is one of
+eleven strategies with ten listed sums, the largest number that occurs. The strategy $\st{eleven7335}$ is one of the six
+found in the last step, when the list was shortened from $8224$ to
+$8218$ strategies.
+
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}lll@{}}
+\toprule
+strategy & family & listed sums\\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\textsc{Table}~\ref{tab:sums} (continued)}\\
+\toprule
+strategy & family & listed sums\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\noalign{\medskip}
+\caption{The listed sums of the strategies in
+Section~\ref{sec:examples}. A string of digits denotes a sum of side
+lengths, and $\mathrm a$ stands for the index $10$. For instance, $049\mathrm a$ means
+$s_0+s_4+s_9+s_{10}$. The cost of a strategy is the maximum of its listed sums and
+$L_6^*=\max(01,234,145)$.}\label{tab:sums}
+\endlastfoot
+$\st{nine1}$ & 3-2-2-1 & $018,\ 036,\ 127$\\*
+$\st{nine4}$ & 3-2-2-4 & $027,\ 056,\ 136$\\*
+$\st{nine41}$ & 4-2-1-4 & $056,\ 136,\ 1457,\ 2378$\\*
+$\st{nine74}$ & 4-2-2-25 & $038,\ 056,\ 1367$\\*
+$\st{nine89}$ & 4-2-2-40 & $047,\ 056,\ 135,\ 1468,\ 2378,\ 2567$\\*
+$\st{nine97}$ & 4-2-2-48 & $038,\ 046,\ 134,\ 1567,\ 2468$\\*
+$\st{nine140}$ & 5-1-2-3 & $047,\ 135,\ 2456,\ 25678$\\*
+$\st{nine149}$ & 5-2-2-2 & $047,\ 056,\ 135,\ 2378,\ 25678$\\*
+$\st{nine150}$ & 6-1-1-1 & $145678$\\[4pt]
+$\st{ten18}$ & 4-1-2-18 & $028,\ 056,\ 134,\ 2467$\\*
+$\st{ten210}$ & 4-2-2-94 & $019,\ 026,\ 3789$\\*
+$\st{ten272}$ & 4-2-2-156 & $029,\ 034,\ 127,\ 5689$\\*
+$\st{ten362}$ & 4-2-2-246 & $038,\ 045,\ 136,\ 1379,\ 1458,\ 2567$\\*
+$\st{ten538}$ & 4-2-3-4 & $056,\ 0378,\ 1369,\ 2567$\\*
+$\st{ten758}$ & 5-1-2-9 & $059,\ 067,\ 124,\ 2369,\ 3456,\ 34578$\\*
+$\st{ten879}$ & 5-2-1-36 & $048,\ 067,\ 134,\ 1456,\ 2367,\ 15789$\\*
+$\st{ten997}$ & 5-2-2-112 & $047,\ 056,\ 126,\ 135,\ 1369,\ 2378,\ 2459,\ 25789$\\*
+$\st{ten1116}$ & 7-1-1-1 & $1456789$\\[4pt]
+$\st{eleven1084}$ & 4-2-2-930 & $029,\ 047,\ 056,\ 127,\ 135,\ 1458,\ 2378$\\*
+$\st{eleven1599}$ & 4-2-2-1445 & $018,\ 027,\ 035,\ 126,\ 159\mathrm a,\ 4789$\\*
+$\st{eleven1731}$ & 4-2-2-1577 & $01\mathrm a,\ 038,\ 047,\ 056,\ 125,\ 1789,\ 467\mathrm a$\\*
+$\st{eleven2284}$ & 4-2-2-2130 & $019,\ 035,\ 126,\ 489\mathrm a,\ 5678$\\*
+$\st{eleven5623}$ & 5-2-2-1010 & $029,\ 047,\ 056,\ 126,\ 135,\ 136\mathrm a,\ 2378,\ 245\mathrm a,$\\*
+ & & $4569,\ 2578\mathrm a$\\*
+$\st{eleven5862}$ & 5-2-2-1249 & $039,\ 056,\ 13678$\\*
+$\st{eleven7335}$ & 5-3-2-587 & $046,\ 134,\ 049\mathrm a,\ 1369,\ 2378,\ 2467,\ 1568\mathrm a,\ 24789$\\*
+$\st{eleven7477}$ & 5-3-3-129 & $135,\ 0489,\ 0567,\ 147\mathrm a,\ 239\mathrm a,\ 25678$\\*
+$\st{eleven8218}$ & 8-1-1-1 & $1456789\mathrm a$\\
+\end{longtable}
+\endgroup
+
+\section{How the formulas were found}\label{sec:search}
+\subsection{Nine squares}
+The search for a nine-square formula took place in October 2026. As for eight squares, it
+compared a growing list of strategies with exact optima at integer side
+vectors, and added a strategy when it failed. A first candidate with $157$ costs, dated
+October 22, turned out to be incomplete. After corrections, a search that started from a single strategy
+produced a list of $150$ strategies on October 24. No side vector contradicted it, but
+such tests cannot prove completeness. The proof came on November 26.
+
+\subsection{Counterexample-guided search}
+Lists of integer side vectors become expensive as $n$ grows. The first search for ten
+squares worked through them on November 27--29 and found a list of $1117$ strategies.
+For eleven squares we let the solver choose the side vectors. The method keeps
+two growing collections:
+\begin{itemize}
+\item \emph{strategies}, each of which gives an upper bound for $L_n^*$ at every $s$;
+\item \emph{cuts}, which are lower bounds of the form
+\begin{equation}\label{eq:cut}
+L_n^*(s)\ge\min_{I\in\mathcal B}\sum_{i\in I}s_i\quad\text{for every }s,
+\end{equation}
+where $\mathcal B$ is a collection of index sets.
+\end{itemize}
+Let $F$ be the minimum of the costs found so far, and let $B$ be the largest known lower bound,
+which also uses the formula for $n-1$ squares. Then $B\le L_n^*\le F$. The method repeats the steps in
+Figure~\ref{fig:loop}. If Z3 finds a side vector with $B(s)<F(s)$, a
+second query asks whether the squares fit into a container of side less than
+$F(s)$. If they do, an optimal packing at $s$ gives a new strategy. If they do not, the reason
+for the failure involves only which sums are too large, and it gives a cut that
+is valid for every side vector. When no $s$ with $B(s)<F(s)$ remains, the list is
+complete.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,inner sep=5pt},
+lab/.style={font=\footnotesize,align=center},>={Stealth[length=5pt]}]
+\node[box,text width=4.1cm] (m) at (0,0) {Is there an $s$ with\\ $B(s)<F(s)$?};
+\node[box,text width=4.4cm] (o) at (7.4,0) {Do the squares fit in a container of side less than $F(s)$?};
+\node[box,text width=3.6cm] (c) at (4.3,2.5) {new cut: $B$ increases};
+\node[box,text width=3.6cm] (n) at (4.3,-2.5) {new strategy: $F$ decreases};
+\node[box,text width=2.2cm] (d) at (-4.7,0) {$F=L_n^*$};
+\draw[->] (m) -- node[lab,above] {yes: $s$} (o);
+\draw[->] (m) -- node[lab,above] {no} (d);
+\draw[->] (o.north) |- node[lab,pos=.25,right] {no} (c.east);
+\draw[->] (o.south) |- node[lab,pos=.25,right] {yes} (n.east);
+\draw[->] (c.west) -| (m.north);
+\draw[->] (n.west) -| (m.south);
+\end{tikzpicture}
+\caption{The search. $F$ is the minimum of the costs of the strategies found so far, and
+$B$ is the largest of the lower bounds found so far.}
+\label{fig:loop}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrrrrl@{}}
+\toprule
+$n$ & start & rounds & packing queries & strategies & cuts & time\\
+\midrule
+7 & 3 & 2 & 6 & 3 & 3 & 1 second\\
+8 & 13 & 5 & 208 & 23 & 44 & 6 seconds\\
+9 & 81 & 49 & 1\,464 & 150 & 518 & 84 seconds\\
+10 & 297 & 1\,073 & 29\,425 & 1\,117 & 10\,439 & 70 minutes\\
+11 & 856 & 33\,538 & 746\,413 & 8\,224 & 303\,122 & 6 days 9 hours\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The search on one laptop computer, with an AMD Ryzen~9 9955HX processor (16 cores, 32 threads) and 32~GB of memory. Each run starts with strategies obtained by inserting one more
+square into the strategies for $n-1$ squares (column ``start''). A round treats up to
+$24$ side vectors. The time for $n=11$ is calendar time and includes interruptions.}
+\label{tab:runs}
+\end{table}
+
+Table~\ref{tab:runs} records the runs. For $n\le10$ they were tests, since the formulas
+were already known, and each run ended with a list that defines the same function.
+The run for eleven squares lasted from December 8 to December 15. It gave no sign of
+how close it was to the end: for ten squares, new strategies had
+appeared until the second-to-last round. A later version of the program repeats the search for ten squares
+in under three minutes.
+
+\section{How completeness was proved}\label{sec:proofs}
+A completed search is strong evidence, but it relies on the correctness of
+several hundred thousand answers of a solver. The proofs were made separately.
+
+Let $F_n$ denote the published formula, the right side of~\eqref{eq:form}. Theorem~\ref{thm:formulas}
+states that $F_n=L_n^*$. The two inequalities are proved separately.
+
+\subsection{Upper bounds}
+For every strategy in the catalog, a program checks that the two relations are partial
+orders and that every two squares are comparable in at least one of them. To identify the
+printed cost with the cost of the strategy, it checks that each listed sum comes from a chain
+and that every other chain has a side sum at most the printed cost, for every sorted $s$. For
+the latter it asks whether the sum of the chain can exceed one while all the sums that define
+the printed cost are at most one. Matching the chain against a single sum, as in
+Section~\ref{sec:strategies}, need not suffice. For example, writing $s_{137}=s_1+s_3+s_7$
+and likewise for other subscripts,
+\[
+2s_{137}\le s_{01}+s_{2356},
+\]
+because $s_1\le s_0$, $s_3\le s_2$, and $2s_7\le s_5+s_6$. So $s_{137}$ is at most the larger
+of $s_{01}$ and $s_{2356}$, although it is not bounded by either one alone. The catalog also gives
+the coordinates of the squares in terms of $s$ and the container side $L$. They were checked to give a
+packing for every $s$ and every $L$ at least the cost. Hence $L_n^*\le F_n$.
+
+\subsection{Nine squares}\label{sec:query}
+By homogeneity we may take a container of side one. If $F_9\le L_9^*$ failed, there would be nine
+squares that fit into the unit square although every strategy in the list costs more than
+one. This statement is a formula in real variables (the sides) and Boolean
+variables (the two orders), and a reader can set it up from the catalog alone. Write
+$s(I)=\sum_{i\in I}s_i$. All of the following assertions go into one solver.
+\begin{quote}\small
+Declare real sides $s_0,\ldots,s_{n-1}$ and Boolean variables $H_{ij}$, $V_{ij}$ for distinct $i,j$.\\
+Assert $s_0\ge\cdots\ge s_{n-1}>0$ and $s(\{0,1\})\le1$, $s(\{2,3,4\})\le1$, $s(\{1,4,5\})\le1$.\\
+For every catalog entry $X$: assert $\bigvee_{I\in X}\bigl(s(I)>1\bigr)$.\\
+For every $i<j$: assert $H_{ij}\vee H_{ji}\vee V_{ij}\vee V_{ji}$. Assert $H_{01}$.\\
+For each $A\in\{H,V\}$:\\
+\hspace*{1.5em}for every $i<j$, assert $\neg(A_{ij}\wedge A_{ji})$;\\
+\hspace*{1.5em}for distinct $i,j,k$, assert $(A_{ij}\wedge A_{jk})\Rightarrow A_{ik}$;\\
+\hspace*{1.5em}for every $I$ with $|I|\ge3$, assert $s(I)>1\Rightarrow\bigvee_{i<j\text{ in }I}(\neg A_{ij}\wedge\neg A_{ji})$.\\
+Check satisfiability.
+\end{quote}
+The key is the last implication: a set whose sides sum to more than one cannot be a chain
+in either order. The incomparable pair may differ between the two orders, and the bound
+$s_0+s_1\le1$ handles all sets of two squares. Exchanging the axes and reflecting justify
+$H_{01}$. A satisfying assignment would give a counterexample. For nine squares Z3 answers
+\emph{unsatisfiable} in a few seconds, which proves $F_9\le L_9^*$; continuity covers zero
+sides. If any one strategy is removed from the list, the answer becomes \emph{satisfiable}.
+
+\subsection{Ten squares}
+The same query for ten squares did not finish within a minute, and we divided the problem into a geometric part and an arithmetic
+part. The geometric part proves $2931$ cuts of the form~\eqref{eq:cut}. Such a cut
+is a finite combinatorial statement: every strategy has a chain whose side sum is at least one of the sums in
+$\mathcal B$ for every $s$. A typical example is
+\[
+L_{10}^*(s)\ge\min(s_1+s_3+s_9,\ s_2+s_3+s_8+s_9,\ s_1+s_4+s_5+s_6+s_7+s_8+s_9).
+\]
+To see how it begins, suppose that all three sums are too large for the container. Then no
+three of the four largest squares form a chain, so these squares form a distorted $2\times2$
+grid. The computation shows that the other six squares cannot be added.
+
+The arithmetic part shows that the cuts imply the formula. It also uses the bound
+$L_{10}^*(s)\ge s_6+s_7+s_8+s_9$, which holds because there is always a chain of
+four, and the bound $L_{10}^*(s)\ge L_9^*(s_0,\ldots,s_8)$. The question is now whether real numbers
+$s_0\ge\cdots\ge s_9\ge0$ can satisfy all these bounds for $L=1$ although every strategy
+costs more than one. Z3 showed in about five seconds that they cannot. The
+same conclusion has a certificate that a short program can check without a solver.
+
+This proof was given for the list of $1117$ strategies found first, and the
+list of $1116$ in the catalog has the same minimum. A short calculation shows this. Two
+strategies of the longer list were replaced by $\st{ten758}$ (Section~\ref{sec:ex10}). All
+three share the sums $067$, $3456$, and $34578$ and the sums of $L_6^*$, in the notation
+of Table~\ref{tab:sums}. Their other sums are
+\[
+049,\ 124,\ 2369\qquad\text{and}\qquad 059,\ 123\qquad\text{and, for }\st{ten758},\qquad 059,\ 124,\ 2369.
+\]
+Since $s_{059}\le s_{049}$, the strategy $\st{ten758}$ never costs more than the first.
+It never costs more than the second either, because $s_{124}\le s_{123}$ and
+$2s_{2369}\le s_{123}+s_{34578}$; the latter follows by adding $s_2\le s_1$, $2s_6\le s_4+s_5$,
+and $2s_9\le s_7+s_8$. As $\st{ten758}$ is itself a strategy, with a placement in the
+catalog, the minimum does not change.
+
+\subsection{Eleven squares}\label{sec:eleven}
+The proof for eleven squares has the same two parts, and neither uses a
+solver or the formula for ten squares. The geometric part rests on an
+observation that uses that the items are squares and not rectangles. Order the centers
+$(x_i,y_i)$ once by $x_i+y_i$ and once by $x_i-y_i$. If two squares are in the same order both times,
+their centers are at least as far apart horizontally as vertically, and hence the
+squares are separated horizontally. If the orders disagree, the squares are separated
+vertically. Every packing therefore determines two permutations of the squares, and
+every set of indices on which the permutations agree throughout, or disagree
+throughout, is a chain. To prove a cut, the program inserts the squares one at a time into both
+permutations and stops when a forbidden chain appears. It did this for $86{,}644$ bounds
+in about $1.55$ billion steps.
+
+The arithmetic part considers for each relevant sum $\sum_{i\in I}s_i$ only
+whether it exceeds one. Some combinations are impossible. For example,
+\begin{equation}\label{eq:exchange}
+(s_0+s_4+s_9+s_{10})+(s_1+s_5+s_6+s_7)\le(s_0+s_4+s_6)+(s_1+s_5+s_6+s_8+s_{10}),
+\end{equation}
+because $s_7+s_9\le s_6+s_8$. Hence the two sums on the left cannot both exceed one if
+neither sum on the right does. The certificate consists of $17{,}054$ relations of this kind and
+$132{,}375$ elementary logical deductions that end in a contradiction. It is checked
+with integer arithmetic. Each deduction proposes a new clause, a disjunction of statements of
+the form ``this sum exceeds one'' or its negation, and cites some earlier clauses. To check
+it, assume that the proposed clause is false. Read the cited clauses in order. Each of
+them, given the truth values fixed so far, forces one more truth value, until the last
+cited clause is contradicted. The proposed clause is then a consequence of the earlier
+ones. The certificate ends with the empty clause, which says that no assignment of truth
+values is consistent with a packing in the unit square in which every strategy costs more
+than one.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$n$ & geometric part & arithmetic part & date\\
+\midrule
+9 & \multicolumn{2}{l}{one query, about 9 seconds} & November 26\\
+10 & $2931$ cuts & one query, or a certificate & December 8\\
+11 & $86{,}644$ bounds & certificate, no solver & December 24 and 28\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The proofs of Theorem~\ref{thm:formulas}. For ten squares the proof was given for the
+list of $1117$ strategies; the list of $1116$ has the same minimum. For eleven squares, the proof of December 24 was for the list of $8224$ strategies
+and that of December 28 for the list of $8218$.}
+\label{tab:proofs}
+\end{table}
+
+\subsection{Nine and ten squares from eleven}\label{sec:padding}
+Once $F_{11}=L_{11}^*$ is established, the smaller formulas can be checked against it.
+Adding squares of side zero does not change the optimum, so
+$L_n^*(s)=L_{11}^*(s,0,\ldots,0)$ for $n=9,10$. It is therefore enough to show that
+$F_n(s)=F_{11}(s,0,\ldots,0)$. By homogeneity this means that no $s_0\ge\cdots\ge s_{n-1}\ge0$
+satisfies exactly one of $F_n(s)\le1$ and $F_{11}(s,0,\ldots,0)\le1$. For each of the two
+directions this is a single query with linear constraints and disjunctions, and Z3 answers
+\emph{unsatisfiable} in at most a few seconds for both $n=9$ and $n=10$. This check is
+independent of the direct proofs for nine and ten squares.
+
+\section{Why the lists cannot be shortened}\label{sec:least}
+\subsection{The method}\label{sec:method}
+Suppose that $N$ side vectors $p_1,\ldots,p_N$ have the property that no strategy is optimal at two of
+them. A complete list contains, for each $k$, a strategy that is optimal at $p_k$. These
+strategies are different, and so the list has at least $N$ members. To prove
+Theorem~\ref{thm:least} it is enough to find as many such side vectors as there are strategies in the
+list. The witnesses are the natural first choice.
+
+There are two ways to show that no strategy is optimal at both $p$ and $q$.
+
+\emph{Convexity.} The cost of a strategy is a convex function. If it equals
+$L_n^*$ at $p$ and at $q$, then $L_n^*$ is at most the linear interpolation of its two values
+on the segment from $p$ to $q$. If $L_n^*$ is larger than that at some point of
+the segment, no convex function that is at least $L_n^*$ can agree with it at both ends. This is the
+argument used in~\cite{BadgerSeven,BadgerEight}. It is cheap to
+check, and it applies to all convex functions.
+
+For example, let $p$ be the witness of $\st{nine1}$ and $q=(31,29,26,25,23,22,19,18,17)$ the
+witness of $\st{nine4}$, drawn next to it in Section~\ref{sec:examples}. Then $L_9^*(p)=111$ and
+$L_9^*(q)=75$, so the chord has height $93$ at the midpoint, while
+$L_9^*\bigl((p+q)/2\bigr)=187/2$. No strategy is optimal at both $p$ and $q$. A faster test
+usually decides at once. Near $p$, $L_9^*$ equals the cost of $\st{nine1}$, the only strategy of
+least cost at $p$, and this cost is at least $s_0+s_1+s_8$. This linear function equals the
+chord at $p$ and is $77>75$ at $q$, so it lies above the chord on the rest of the segment.
+Hence $L_9^*$ exceeds the chord just after leaving $p$.
+
+\emph{Exhaustive search.} If convexity does not decide, one can search for a common strategy. The
+search may be restricted to strategies in which every two squares are comparable in exactly
+one of the two orders. Because the reduction must hold at $p$ and $q$ simultaneously, it is
+stated for the orders themselves.
+
+\begin{lemma}\label{lem:reduce}
+For every strategy $\sigma=(\prec_{\mathrm h},\prec_{\mathrm v})$ there is a strategy
+$\tau=(\prec_{\mathrm h}',\prec_{\mathrm v}')$ with ${\prec_{\mathrm h}'}\subseteq{\prec_{\mathrm h}}$
+and ${\prec_{\mathrm v}'}\subseteq{\prec_{\mathrm v}}$ in which every two indices are comparable in
+exactly one order. In particular, $\ell_\tau(s)\le\ell_\sigma(s)$ for every $s$.
+\end{lemma}
+
+\begin{proof}
+Call a pair \emph{double} if it is comparable in both orders. If a double pair $\{a,b\}$ is a
+cover in one of the orders, that is, no index lies strictly between $a$ and $b$ in it, then
+deleting the pair from that order leaves a strict partial order, $a$ and $b$ stay comparable in
+the other order, and no new chains appear. It is therefore enough to show that if there are
+double pairs, one of them is a cover in some order. Suppose not. Choose a double pair with
+$a\prec_{\mathrm h}b$ and as few indices as possible strictly between $a$ and $b$ in
+$\prec_{\mathrm h}$, and reverse $\prec_{\mathrm v}$ if necessary so that $a\prec_{\mathrm v}b$.
+Some $c$ satisfies $a\prec_{\mathrm h}c\prec_{\mathrm h}b$, and by the choice of the pair, $c$ is
+incomparable with $a$ and with $b$ in $\prec_{\mathrm v}$. Let $d$ be minimal in
+$\prec_{\mathrm v}$ among the indices strictly between $a$ and $b$ in $\prec_{\mathrm v}$. If $c$
+and $d$ were comparable in $\prec_{\mathrm v}$, then $c$ would be comparable with $a$ or $b$ there,
+so $c$ and $d$ are comparable in $\prec_{\mathrm h}$. If $c\prec_{\mathrm h}d$, then
+$a\prec_{\mathrm h}d$, and $\{a,d\}$ is a double pair that is a cover in $\prec_{\mathrm v}$, which
+is impossible. Hence $d\prec_{\mathrm h}c\prec_{\mathrm h}b$, so $\{d,b\}$ is a double pair with
+$d\prec_{\mathrm v}b$, $c$ again lies between $d$ and $b$ in $\prec_{\mathrm h}$ and is
+incomparable with both in $\prec_{\mathrm v}$, and fewer indices lie between $d$ and $b$ than
+between $a$ and $b$ in $\prec_{\mathrm v}$. Repeating this with $d$ in place of $a$ gives
+an infinite descent, a contradiction.
+\end{proof}
+
+In a strategy of this kind, ${\prec_{\mathrm h}}\cup{\prec_{\mathrm v}}$ and
+${\prec_{\mathrm h}}\cup{\succ_{\mathrm v}}$ are total orders, so the strategy is the same as a
+pair of permutations, a sequence-pair in the sense of~\cite{Murata96}. If some strategy is
+optimal at both $p$ and $q$, then by Lemma~\ref{lem:reduce} so is a pair of permutations. The
+search inserts the squares one at a time into both permutations, as in
+Section~\ref{sec:eleven}, and stops as soon as some chain is too long at $p$ or at $q$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$n$ & side vectors & pairs & how the pairs were separated\\
+\midrule
+9 & 150 & 11\,175 & search, $4.6\times10^{8}$ partial strategies\\
+10 & 1\,116 & 622\,170 & search, $6.0\times10^{10}$ partial strategies\\
+11 & 8\,218 & 33\,763\,653 & convexity for all but $101$ pairs\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The proofs of Theorem~\ref{thm:least}. They are dated December 27 for nine and ten squares and
+December 28 for eleven. For eleven squares, the last $101$ pairs were settled by logical certificates.}
+\label{tab:least}
+\end{table}
+
+\subsection{Nine and ten squares}
+For nine squares, $149$ of the $150$ side vectors are witnesses from the catalog.
+The exception is $\st{nine139}$, whose witness shares an optimal
+strategy, not in the catalog, with the witness of $\st{nine115}$. For ten squares, $1110$ of the vectors are witnesses.
+Exactly eight pairs of witnesses share an optimal strategy, and moving six
+of the vectors removes all eight coincidences.
+
+\subsection{Eleven squares: from 8224 to 8218}\label{sec:shorten}
+The search ended with $8224$ strategies, and each of them had a witness. Nevertheless,
+the list was too long: six new strategies replace twelve old ones. The following
+case shows how this is possible. One of the twelve strategies had the listed sums
+\[
+046,\ 134,\ 058\mathrm a,\ 1369,\ 2378,\ 2467,\ 1568\mathrm a,\ 24789
+\]
+in the notation of Table~\ref{tab:sums}. Suppose that all of them are at most $L$. Every sum
+of the new strategy $\st{eleven7335}$ is then at most $L$, except possibly $049\mathrm a$. Every
+sum of $\st{eleven6277}$ is at most $L$, except possibly $1567$. By~\eqref{eq:exchange}, the
+sums $049\mathrm a$ and $1567$ are not both larger than $L$. Thus, one of these
+two strategies always costs no more than the old one. The twelve replacements together require $58$ such
+cases.
+
+A list can be too long although no member can be deleted. This was no
+accident: a second search for eleven squares ended with $8225$
+strategies, again none superfluous.
+
+\subsection{Eleven squares: why 8217 strategies do not suffice}
+For eleven squares the lower bound uses a separate collection of $8218$ side vectors rather
+than the witnesses. It gives $33{,}763{,}653$ pairs. The endpoint test above separates
+$33{,}763{,}299$ of them. For each remaining pair and each strategy of the list, the set of
+points of the segment where the cost of the strategy is at most the chord is a closed
+interval, possibly empty, obtained by intersecting one inequality for each listed sum.
+If these intervals do not cover the segment, then $L_{11}^*$ exceeds the chord somewhere, and
+this separates another $253$ pairs. For each of the last $101$ pairs we asked whether the
+same two orders could work at both endpoints, forbidding as a chain every set whose side sum
+exceeds the optimum at either endpoint. The orders are general strict partial orders,
+encoded by Boolean variables. In each case the constraints lead to a contradiction,
+recorded as a certificate of $141{,}012$ deductions of the kind described in
+Section~\ref{sec:eleven}. Hence no strategy, in the catalog or not, is optimal at two of the
+$8218$ side vectors, and every complete list has at least $8218$ members.
+
+\section{Circuits and complexity}\label{sec:circuits}
+
+\subsection{Small circuits}
+
+Evaluating~\eqref{eq:form} one strategy at a time takes many
+operations. A sum of sides that occurs in several strategies need
+only be computed once. How few operations suffice if we can reuse
+any intermediate result?
+
+A \emph{signed PL circuit} starts with the side lengths
+$s_0\ge\cdots\ge s_{n-1}\ge0$. Each gate computes the sum,
+difference, maximum, or minimum of two previously available numbers.
+We count each gate once, however often its output is used.
+There are no constants, so every gate computes a positively homogeneous
+function of the inputs. The word \emph{signed} refers to subtraction,
+which the unsigned model UPL of the catalog does not allow. A
+\emph{DC circuit} computes $L_n^*=A-B$, where $A$ and $B$ use only
+addition and maximum. Thus, it expresses $L_n^*$ as a difference of
+two convex functions. We count the final subtraction.
+
+Let $r(n)$ be the least number of gates in a signed PL circuit for
+$L_n^*$ on the ordered cone. A complete list of $m(n)$ strategies
+gives the bound $r(n)=O(m(n)\,n^2)$ even without subtraction. For
+each strategy we compute longest paths in the two orders using
+$O(n^2)$ additions and maxima, then take the minimum of the costs.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$n$ & 6 & 7 & 8 & 9 & 10 & 11\\
+\midrule
+Signed PL & $\mathbf{6}$ & $\mathbf{16}$ & 61 & 258 & 1596 & 9259\\
+DC & & $\mathbf{21}$ & 106 & 675 & 4149 & 26691\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Numbers of gates in the smallest known circuits for $L_n^*$.
+The entries in bold are the least possible in the indicated model.}
+\label{tab:circuits}
+\end{table}
+
+Table~\ref{tab:circuits} gives the sizes of the shortest programs in
+the catalog. For eight through eleven squares, version 0.1.0 gave
+signed PL circuits with $63$, $267$, $1779$, and $10848$ gates,
+respectively. Version 0.2.0 reduces these counts to $61$, $258$,
+$1596$, and $9259$.
+Section~\ref{sec:finding} describes how we found the new circuits.
+
+We verified that each circuit in Table~\ref{tab:circuits} computes
+the corresponding formula $F_n$ on the entire ordered cone. For a
+circuit with output $C$, it suffices to ask whether exactly one of
+$C(s)\ge1$ and $F_n(s)\ge1$ can hold. Indeed, if the two values
+differ, the larger is positive since $F_n(s)>0$ for $s\ne0$.
+Scaling $s$ makes the larger value equal to $1$. Each gate can be
+described by linear constraints and disjunctions. For $n\le9$ we
+can ask Z3 this question directly. For ten and eleven squares we
+first pushed the additions and subtractions through the comparisons
+to obtain an expression in minima and maxima of linear forms. We
+then split the test into smaller ones using strategies and cuts,
+as illustrated for nine squares in Section~\ref{sec:finding}.
+
+Verification gives upper bounds. To prove $r(6)=6$ we also ruled out
+all circuits with at most five gates by exhaustive search. The lower
+bounds for seven squares, giving $r(7)=16$ and a minimum of $21$ gates
+for DC circuits, will appear in a later technical report in this
+series. Both minima are open for $n\ge8$.
+
+\subsection{Why the sizes of circuits matter}\label{sec:complexity}
+
+When $n$ is part of the input, deciding whether $n$ squares with
+integer sides fit in a square of side $L$ is strongly
+NP-complete~\cite{Leung90}. In particular, it remains
+NP-complete when the side lengths are bounded by a fixed polynomial
+in $n$. We first explain what this means for circuits on a
+finite set of inputs.
+
+A \emph{non-homogeneous signed PL circuit} may use the constant $1$
+in addition to the inputs. Let $c(n)$ be the least number of gates
+in such a circuit that computes $L_n^*$ on
+$\{0,1,\ldots,n\}^n$. Here the inputs need not be ordered.
+
+\begin{proposition}\label{prop:complexity}
+The following are equivalent.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\mathrm{NP}\not\subseteq\mathrm{P/poly}$, that is, some problem
+in $\mathrm{NP}$ has no family of polynomial-size Boolean circuits.
+\item For every polynomial $p$ there are infinitely many $n$ with
+$c(n)>p(n)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Suppose first that $c(n)$ is bounded by a polynomial. If the sides
+in the strongly NP-complete problem are bounded by $q(n)$, append
+zeros to obtain $N=\max\{n,\lceil q(n)\rceil\}$ squares. The optimum
+is unchanged and the new input lies in $\{0,1,\ldots,N\}^N$. Each
+gate increases the maximum bit length of the available integers by
+at most one. Thus, Boolean circuits of polynomial size can simulate
+the circuit for $N$ squares and compare its output with $L$. It follows
+that $\mathrm{NP}\subseteq\mathrm{P/poly}$.
+
+Conversely, suppose that $\mathrm{NP}\subseteq\mathrm{P/poly}$.
+By~\eqref{eq:form}, the optimum for integer sides is an integer
+between $0$ and $\sum_i s_i$. Binary search using the decision problem
+therefore gives Boolean circuits of polynomial size for its value.
+To simulate them, we first read the bits of each input from most to
+least significant. For an integer remainder $x$, the bit testing $x\ge2^k$
+is $b=\min(1,\max(0,x-2^k+1))$. Replace $x$ by $x-2^k b$ and continue.
+We obtain $0$ as $1-1$ and multiply by powers of two by repeated
+doubling. On bits, $\min$, $\max$, and $1-x$ implement AND, OR, and
+NOT. Doubling and adding the output bits recovers the value. Thus,
+$c(n)$ is bounded by a polynomial.
+\end{proof}
+
+For square packing we can dispense with the constant $1$ and require
+the circuit to work for arbitrary real side lengths.
+
+\begin{theorem}\label{thm:complexity}
+$\mathrm{NP}\not\subseteq\mathrm{P/poly}$ if and only if for every
+polynomial $p$ there are infinitely many $n$ with $r(n)>p(n)$.
+\end{theorem}
+
+\begin{proof}
+Sorting takes $O(n^2)$ minima and maxima, so $c(n)\le r(n)+O(n^2)$.
+Thus, if $r(n)$ is bounded by a polynomial, then
+$\mathrm{NP}\subseteq\mathrm{P/poly}$ by Proposition~\ref{prop:complexity}.
+
+For the converse, suppose that $\mathrm{NP}\subseteq\mathrm{P/poly}$.
+Extend $L_n^*$ to $\mathbb R^n$ by replacing each negative coordinate
+by zero and sorting the resulting list. This gives a continuous,
+positively homogeneous piecewise linear function. By~\eqref{eq:form},
+each linear piece is a sum of distinct coordinates, so its coefficients
+belong to $\{0,1\}$. The binary search in the proof of
+Proposition~\ref{prop:complexity} works for integer inputs of any bit
+length, with Boolean circuit size polynomial in the input length.
+
+The passage from integer inputs to real inputs is the content of a
+theorem of Black, Hertrich, Kober, Loho, and
+Stargalla~\cite[Corollary~1.4]{BHKLS26}. For positively homogeneous
+continuous piecewise linear functions with integer coefficients of
+polynomial size, such Boolean circuits yield polynomial-size circuits
+on all of $\mathbb R^n$ with gates $+$, $-$, and $\max$ and only the
+constant $0$. We can compute $0=s_0-s_0$ once. Restricting to the
+ordered cone gives the required polynomial bound for $r(n)$.
+\end{proof}
+
+By Theorem~\ref{thm:complexity}, a proof that no polynomial bounds
+$r(n)$ would separate $\mathrm{P}$ from $\mathrm{NP}$, since
+$\mathrm{P}\subseteq\mathrm{P/poly}$. A polynomial upper bound would
+imply $\mathrm{NP}\subseteq\mathrm{P/poly}$ and thus collapse the
+polynomial hierarchy to its second level by the
+Karp--Lipton theorem~\cite{KarpLipton82}. The exact values $r(6)=6$
+and $r(7)=16$ give us the first data on the growth of $r(n)$. We
+know of no comparable exact gate counts for other NP-hard optimization
+problems in this model.
+
+\subsection{How we found the signed PL circuits}\label{sec:finding}
+
+Starting with our earlier circuits for eight through eleven squares,
+we looked for gates whose outputs we could replace by numbers already
+available elsewhere in the circuit. The two numbers need not agree.
+For example, in $\max(w,\min(u,v))$ we can replace $\min(u,v)$ by $u$
+if $w\ge u$ whenever $v<u$. In a large circuit the effect of a change
+may disappear only after many more operations. We first tried each
+replacement on integer inputs and kept counterexamples for later tests.
+
+It helped to allow changes that saved no gates. In a $260$-gate circuit
+for nine squares we changed one argument of a minimum, leaving the size
+at $260$. We could then replace $\max(x,\max(y,\min(z,w)))$ by
+$\max(x,z)$. The two inner gates had no other uses, so the size fell
+to $258$. Each step preserved the answer on the entire ordered cone.
+The order matters. At $(43,40,31,27,17,14,14,13,13)$ the second change
+alone gives $84$ in place of $83$. For eleven squares a round of $712$
+changes left the size at $9340$. The next $32$ changes saved $14$ gates.
+
+How do we check that a change preserves the answer? Consider the $150$
+strategies for nine squares. Write the side sums for each strategy in
+a row and let $R_i$ be the maximum in row $i$. To detect an overestimate
+by a circuit $C$ we can test whether $C>R_i$ one row at a time. To
+detect an underestimate we would have to ask whether $C<R_i$ for
+\emph{every} row simultaneously. The cuts of Section~\ref{sec:search}
+let us split this test as well.
+
+Choose one sum from each row. The minimum of the chosen sums is a
+lower bound for $L_9^*$. Taking the maximum over all choices recovers
+$L_9^*$, since at any input we can choose a largest sum in each row.
+To see how to reduce the number of choices, mark the sums that are at
+least $t$ at an input $s$. Whenever every row has a mark, we need
+one choice consisting entirely of marked sums. It suffices to cover
+the inclusion-minimal sets of marks that arise in this way as $s$
+and $t$ vary. One choice can cover several such sets.
+
+We found that $144$ choices suffice. Write the chosen sums as the
+columns of a $150\times144$ matrix $M$. Each column gives a cut
+$D_j=\min_i M_{ij}$. We have
+\[
+  \min_i R_i(s)=L_9^*(s)=\max_j D_j(s).
+\]
+Indeed, $D_j\le M_{ij}\le R_i$ for every $i,j$. For the reverse
+inequality Z3 ruled out $\min_i R_i\ge1>\max_j D_j$, which suffices
+by homogeneity.
+
+The matrix $M$ has a saddle point at every ordered input. If $R_i$
+is least and $D_j$ is greatest, then $D_j=M_{ij}=R_i=L_9^*$. Thus,
+$M_{ij}$ is both a maximum in its row and a minimum in its column.
+We call such an array a \emph{magic matrix}.
+
+We can describe a column by a short list of sums, since a term that
+dominates another on the ordered cone can be dropped from the minimum.
+To recover a matrix from these lists, use a sum common to strategy $i$
+and cut $j$ in position $(i,j)$ whenever possible. Otherwise use a sum
+from strategy $i$ that dominates a term of cut $j$. We checked that
+this is possible for every pair and that every listed term of each
+cut occurs in its column.
+
+For example, the strategy $\st{nine1}$ and one of the cuts give
+\[
+\begin{aligned}
+ R_1&=\max(s_{018},s_{036},s_{127},s_{145},s_{234}),\\
+ D_j&=\min(s_{018},s_{027},s_{045},s_{135},s_{5678}).
+\end{aligned}
+\]
+At $p=(45,43,40,36,34,33,29,27,23)$ from
+Section~\ref{sec:definitions}, the common sum $p_{018}$ is $111$.
+The other four sums in the row are all $110$ and the other four in
+the cut are all $112$. Thus, this one strategy and this one cut
+certify $L_9^*(p)=111$.
+
+For the $258$-gate circuit we ruled out $C\ge1>R_i$ for each of the
+$150$ strategies and $D_j\ge1>C$ for each of the $144$ cuts. Thus,
+$\max_j D_j\le C\le\min_i R_i$ on the ordered cone.
+
+The test inputs used in the search also suggest a way to prove lower
+bounds. For every $n$ there is a finite set of rational inputs on which
+computing $L_n^*$ requires exactly $r(n)$ gates, even though the answer
+is $1$ at every input. Indeed, up to renaming the gates there are only
+finitely many signed PL circuits with fewer than $r(n)$ gates. Each
+fails somewhere and hence, by continuity, at an ordered rational input
+$s\ne0$. By homogeneity it still fails at $s/L_n^*(s)$, which is
+rational by~\eqref{eq:form}. Take a finite nonempty set of normalized
+inputs containing one such example for each smaller circuit and write
+them as the rows of a matrix. Starting with its $n$ columns,
+an optimal circuit produces the column of ones in $r(n)$ coordinatewise
+additions, subtractions, maxima, and minima. Any shorter computation
+fails on the row chosen for it. Likewise, a matrix on which every
+computation with fewer than $k$ operations fails proves $r(n)\ge k$,
+even when $r(n)$ is unknown.
+
+\section*{Development of the results and AI assistance}
+The papers~\cite{BadgerSeven,BadgerEight} describe how the formulas for seven and eight squares
+were found. The work reported here took place between October and December 2026. Its main
+steps are dated in the text and in the catalog.
+
+Claude Opus~5.5 and~5.6 (Anthropic) and ChatGPT Astra~6.2 and~6.3 (OpenAI) assisted in finding and
+checking the formulas for $n\ge9$, the proofs that the numbers of strategies are least, and
+the circuits. Claude Opus also prepared the figures and tables of this report from the
+catalog data and helped write the text. I take full responsibility for the content.
+
+\newcommand{\etalchar}[1]{$^{#1}$}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{LTW{\etalchar{+}}90}
+
+\bibitem[Bad26a]{BadgerSeven}
+Matthew Badger, \emph{Axis-parallel square packing with an exact formula for
+  optimal packing of seven squares}, preprint,
+  \texttt{\href{https://arxiv.org/abs/2610.22622}{arXiv:2610.22622}}, 2026.
+
+\bibitem[Bad26b]{BadgerEight}
+Matthew Badger, \emph{An exact formula for optimal axis-parallel packing of
+  eight squares}, preprint, \texttt{\href{https://arxiv.org/abs/2610.28504}{arXiv:2610.28504}}, 2026.
+
+\bibitem[Bad26c]{Catalog}
+Matthew Badger, \emph{square-packing-catalog: exact formulas for optimal
+  axis-parallel (translative) square packing}, version 0.2.0,
+  \url{https://github.com/matthew-badger/square-packing-catalog}, Zenodo, 2026,
+  \href{https://doi.org/10.5281/zenodo.25615943}{doi:10.5281/zenodo.25615943}.
+
+\bibitem[BHK{\etalchar{+}}26]{BHKLS26}
+Alex Black, Christoph Hertrich, Stefan Kober, Georg Loho, and Moritz Stargalla,
+  \emph{Two linear programs suffice for polynomial-time optimization}, preprint,
+  \texttt{\href{https://hexagonmath.org/2612.00451v1}{hexagon:2612.00451}}, 2026.
+
+\bibitem[dMB08]{Z3}
+Leonardo de~Moura and Nikolaj Bj{\o}rner, \emph{{Z3}: An efficient {SMT}
+  solver}, Tools and Algorithms for the Construction and Analysis of Systems
+  (TACAS 2008), Lecture Notes in Computer Science, vol. 4963, Springer, 2008,
+  pp.~337--340.
+
+\bibitem[KL82]{KarpLipton82}
+Richard~M. Karp and Richard~J. Lipton, \emph{Turing machines that take advice},
+  L'Enseignement Math\'ematique. Revue Internationale. 2e S\'erie \textbf{28}
+  (1982), no.~3-4, 191--209.
+
+\bibitem[LTW{\etalchar{+}}90]{Leung90}
+Joseph Y.-T. Leung, Tommy~W. Tam, C.~S. Wong, Gilbert~H. Young, and Francis
+  Y.~L. Chin, \emph{Packing squares into a square}, Journal of Parallel and
+  Distributed Computing \textbf{10} (1990), no.~3, 271--275.
+
+\bibitem[MFNK96]{Murata96}
+Hiroshi Murata, Kunihiro Fujiyoshi, Shigetoshi Nakatake, and Yoji Kajitani,
+  \emph{{VLSI} module placement based on rectangle-packing by the
+  sequence-pair}, IEEE Transactions on Computer-Aided Design of Integrated
+  Circuits and Systems \textbf{15} (1996), no.~12, 1518--1524.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,5 +1,6 @@
 The data and text in this repository (the .json and .md files in formulas/, the
-circuit descriptions in circuits/, and all README files) are licensed under the
+circuit descriptions in circuits/, the technical reports in reports/ (PDF and
+LaTeX source), and all README files) are licensed under the
 Creative Commons Attribution 4.0 International License (CC BY 4.0), whose full
 text follows. The Python code in circuits/ is licensed separately under the MIT
 License (LICENSE).

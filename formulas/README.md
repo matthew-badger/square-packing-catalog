@@ -29,8 +29,8 @@ translated but not rotated.
 - `Ln.json`: the complete data in machine-readable form; one strategy per line. The fields are
   described under "JSON schema" below.
 
-To compute L_n for n ≥ 6, use the Python functions in `../circuits/` (`L6-UPL-001.py`, and `Ln-PL-001.py` for
-n ≥ 7).
+To compute L_n for n ≥ 6, use the Python functions in `../circuits/`: `L6-UPL-001.py`, `L7-PL-001.py`, and
+`Ln-PL-002.py` for 8 ≤ n ≤ 11.
 
 ## Notation
 
@@ -42,13 +42,16 @@ squares start at 0 and follow the sorted order of the sides.
 Each strategy has three labels.
 
 - **id**: `n.k`, for example `8.5`, `9.17`, `10.214`. The number k is the position of the strategy in
-  the catalogue order when the strategy is first published, written without leading zeros (ids sort
-  numerically). An id is permanent: it is never changed or reused. A strategy added later receives
-  the next free number; a strategy that leaves a formula keeps its id, with `retired` set.
+  the catalogue order, written without leading zeros (ids sort numerically).
 - **name**: a short name that people use: `four`, `five`, `six`; `top`, `center`, `right` (Paper I);
   `alpha`, …, `psi` (Paper II, with the Greek letter in `symbol`); `nine1`, …, `nine150`;
-  `ten1`, …, `ten1118` (ten1118 added 2026-12-20); `eleven1`, …, `eleven8224`. For n ≥ 9 the number in the name equals k in the id. Names are permanent.
+  `ten1`, …, `ten1116`; `eleven1`, …, `eleven8218`. For n ≥ 9 the number in the name equals k in the id.
 - **family**: a structural code `l-h-v-j`, computed from the strategy's orders as described below.
+
+The ids, names and family codes of the strategies for a given n become permanent once three things are done: the list is
+complete and proved to have the least possible number of strategies; every strategy is in the canonical orientation (see
+"Canonical placements"); and the list is sorted in the catalogue order. This holds for every n ≤ 11, so these labels are
+permanent from version 0.2.0 on. For n = 10 and n = 11 they differ from those in version 0.1.0.
 
 Catalogue order: for n = 7 and n = 8, the order of Papers I and II; for n ≥ 9, family order (by l,
 then h, then v, then j). The order of a file is a presentation only; every field can be used to
@@ -89,6 +92,7 @@ Formula level:
 |---|---|
 | `n` | the number of squares |
 | `status`, `evidence` | `PROVED` for every formula here, and how it was proved |
+| `minimality` | for n ≥ 9: `strategies`, the least number of strategies whose minimum is L_n, with its own `status` and `evidence` |
 | `credit` | `by`, `reference` and, for results first published here, `date` (when the formula was found, as year-month-day). For n = 4 it is the word `classical`. |
 | `placement_source` | where the placements come from |
 | `witness_rule` | what a witness certifies and how the witnesses were chosen |
@@ -108,10 +112,14 @@ Strategy level:
 | `placement` | the lower-left corner of each square, in terms of L and the s_i: the packing itself. It is a packing for every sorted input and every L at least the strategy's cost. |
 | `witness` | an integer side vector with distinct sides and greatest common divisor 1 at which this strategy is the only one of least cost and its cost exceeds L_{n-1} (exceptions carry a `note`); `null` for n = 4 |
 | `note` | present only when something about the strategy needs explaining, for example a witness at which the cost equals L_{n-1} |
-| `retired` | present only when the strategy no longer belongs to the formula, with the reason |
 
 A witness shows that the strategy is needed: without it, the formula would give a larger value at the
-witness. The strategy is also the unique optimal one there.
+witness. The strategy is also the unique optimal one of the catalogue there.
+
+For n ≥ 9 the number of strategies is the least possible. This is a stronger statement than the existence of the
+witnesses, because a shorter formula could use strategies that are not in the catalogue. It is proved by giving as many
+side vectors as there are strategies, such that no strategy, in the catalogue or not, is optimal at two of them. Most of
+these vectors for n = 9 and n = 10 are the listed witnesses.
 
 ## Canonical placements
 

@@ -6,7 +6,9 @@ strategies that realize them, and small circuits that compute the formulas.
 **Author:** Matthew Badger, University of Connecticut
 ([ORCID 0000-0003-2407-7726](https://orcid.org/0000-0003-2407-7726))
 
-**Version 0.1.0 (December 2026).** Strategy and circuit identifiers and names are permanent.
+**Version 0.2.0 (December 2026).** The ids and names of the strategies for n = 10 and n = 11 differ from those in
+version 0.1.0. From this version on, the ids and names of all strategies listed here (n ≤ 11) are permanent, and so are
+the circuit names; the rule is in `formulas/README.md`.
 Other content may be corrected before version 1.0.0.
 
 ## The problem
@@ -36,14 +38,14 @@ horizontal or vertical order, and the three sums of L_6 belong to every cost. Be
 | 8 | 23 | PROVED | Paper II |
 | 9 | 150 | PROVED | this repository; verified with z3 |
 | 10 | 1116 | PROVED | this repository; verified with z3 |
-| 11 | 8224 | PROVED | this repository; verified with z3 |
+| 11 | 8218 | PROVED | this repository; verified by computer |
 
 The files of the computer proofs are not included here.
 
-For n = 9, a minimum of 149 convex functions gives L_9, and no minimum of fewer does; whether 149
-strategies suffice is open. For n = 10, 1116 strategies suffice (2026-12-20): the original
-formula had 1117, and the strategy ten1118 never costs more than either of two of them, so it replaces both
-(the two are kept as retired). Whether fewer suffice is open.
+For n = 9, 10 and 11, the numbers of strategies in the table are the least possible: L_9, L_10 and L_11 are not the
+minimum of the costs of fewer than 150, 1116 and 8218 strategies, respectively. This is proved by computer in exact
+arithmetic (2026-12-27 for n = 9 and 10, 2026-12-28 for n = 11). By contrast, a minimum of 149 convex functions gives
+L_9, and no minimum of fewer does.
 
 The smallest circuits for L_7 have 16 gates with +, −, max and min, and 21 gates in the DC model (proof
 forthcoming). See `circuits/README.md`.
@@ -55,15 +57,18 @@ forthcoming). See `circuits/README.md`.
   the placements are only in the `.json` files.
 - `circuits/`: circuits in the PL, UPL and DC models, each as `.md` and `.py`; conventions and the statistics
   table in `circuits/README.md`. To compute L_n for n ≥ 6, use the Python
-  function in `circuits/L6-UPL-001.py` or `circuits/Ln-PL-001.py` (n ≥ 7).
+  function in `circuits/L6-UPL-001.py`, `circuits/L7-PL-001.py` or `circuits/Ln-PL-002.py` (8 ≤ n ≤ 11).
+- `reports/`: technical reports, each as a PDF with its LaTeX source. Report No. 1,
+  `Report_No_1_Nine_Ten_Eleven_Squares`, covers the formulas for n = 9, 10 and 11: examples of strategies, how the
+  formulas were found and proved, and why the sizes of circuits for L_n matter for complexity theory.
 
 ## How to cite
 
 Matthew Badger, *square-packing-catalog: exact formulas for optimal axis-parallel (translative) square packing*,
-version 0.1.0, Zenodo, 2026, [doi:10.5281/zenodo.25615944](https://doi.org/10.5281/zenodo.25615944).
+version 0.2.0, Zenodo, 2026, [doi:10.5281/zenodo.25615943](https://doi.org/10.5281/zenodo.25615943).
 
-That DOI is for version 0.1.0. The DOI [10.5281/zenodo.25615943](https://doi.org/10.5281/zenodo.25615943) stands for
-all versions and leads to the latest one. The same information is in `CITATION.cff`. Please also cite the papers:
+That DOI stands for all versions and leads to the latest one. The same information is in `CITATION.cff`. Please also
+cite the papers:
 
 - Paper I: Matthew Badger, *Axis-parallel square packing with an exact formula for optimal packing of
   seven squares*, arXiv:2610.22622.
@@ -91,8 +96,8 @@ Contributions that are added will be credited to their authors and released unde
 ## AI assistance
 
 Claude Opus 5.5 and 5.6 (Anthropic) and ChatGPT Astra 6.2 and 6.3 (OpenAI) assisted in finding and
-checking the formulas for n ≥ 9 and the circuits.
+checking the formulas for n ≥ 9, the proofs that their numbers of strategies are least, and the circuits.
 
 ## Licenses
 
-Code: MIT (`LICENSE`). Data and text: CC BY 4.0 (`LICENSE-DATA`).
+Code: MIT (`LICENSE`). Data and text, including the technical reports in `reports/`: CC BY 4.0 (`LICENSE-DATA`).
